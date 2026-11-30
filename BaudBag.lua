@@ -12,6 +12,7 @@ AddOnTable["Sets"] = {}
 ---@type SubContainer[]
 AddOnTable["SubBags"] = {}
 AddOnTable["Backgrounds"] = {}
+AddOnTable["Version"] = AddOnTable.BlizzAPI.GetAddOnMetadata("BaudBag","Version")
 
 -- this is supposed to be deprecated and should be removed in the future this does not have to be global
 local Prefix = "BaudBag" -- this should be identical to "AddOnName"
