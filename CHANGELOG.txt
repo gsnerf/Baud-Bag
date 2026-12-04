@@ -1,4 +1,8 @@
 ﻿=== Changelog ===
+v12.1.7.1
+  - [retail] fixed account bank bag button creation due to new bag IDs
+  - [forever] fixed handling of invalid theme selection due to not existing keyring art
+  - added version information to addontable for better bug report handling
 v12.1.5.1
   - fixed cleanup button for warband bank container
   - added toggles for other bag sets to the menu of each container
