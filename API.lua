@@ -168,6 +168,22 @@ if C_Bank ~= nil then
     API.FetchPurchasedBankTabData = C_Bank.FetchPurchasedBankTabData
     ---@return BankTabData[]
     API.FetchPurchasedBankTabIDs = C_Bank.FetchPurchasedBankTabIDs
+    ---@return number
+    if C_Bank.FetchMaxNumBankTabs then
+        API.FetchMaxNumBankTabs = C_Bank.FetchMaxNumBankTabs
+    else
+        API.FetchMaxNumBankTabs = function(bankType)
+            if bankType == Enum.BankType.Character then
+                return 6
+            end
+            if bankType == Enum.BankType.Guild then
+                return 8
+            end
+            if bankType == Enum.BankType.Account then
+                return 5
+            end
+        end
+    end
     API.HasMaxBankTabs = C_Bank.HasMaxBankTabs
     API.IsItemAllowedInBankType = C_Bank.IsItemAllowedInBankType
     API.PurchaseBankTab = C_Bank.PurchaseBankTab
