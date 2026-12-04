@@ -365,7 +365,7 @@ function BaudBagAccountBagsFrameMixin:Initialize()
     local accountBankSet = AddOnTable.Sets[BagSetType.AccountBank.Id]
 
     for bag = 1, AddOnTable.BlizzConstants.ACCOUNT_BANK_CONTAINER_NUM do
-        local subContainerId = AddOnTable.BlizzConstants.BANK_LAST_CONTAINER + bag
+        local subContainerId = AddOnTable.BlizzConstants.ACCOUNT_BANK_FIRST_SUB_CONTAINER - 1 + bag
         local bagButton = AddOnTable:CreateBagButton("BaudBag_AccountBank_BagButton", BagSetType.AccountBank, subContainerId, bag, self)
         bagButton:SetPoint("TOPLEFT", 8 + mod(bag - 1, 2) * 39, -8 - floor((bag - 1) / 2) * 39)
         accountBankSet.BagButtons[bag] = bagButton
