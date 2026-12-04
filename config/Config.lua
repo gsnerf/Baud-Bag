@@ -96,7 +96,7 @@ function RestoreConfigToObject(configObject)
                     configObject[bagSetID][containerID].Name = UnitName("player")..Localized.Of..nameAddition
                 end
 
-                if (type(configObject[bagSetID][containerID].Theme) ~= "string") then
+                if (type(configObject[bagSetID][containerID].Theme) ~= "string" or AddOnTable.Themes[configObject[bagSetID][containerID].Theme] == nil) then
                     AddOnTable.Functions.DebugMessage("Config", "- BagSet["..bagSetID.."], Bag["..bagID.."], Container["..containerID.."] container theme damaged or missing, creating now")
                     configObject[bagSetID][containerID].Theme = bagSetType.DefaultConfig.Theme
                 end
