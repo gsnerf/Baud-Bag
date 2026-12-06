@@ -99,6 +99,10 @@ end
 --  container menu itself  
 -- ------------------------------------------------------------------------------
 
+---@class ContainerMenu
+---@field Container Container
+---@field ContainerId number
+---@field BagSet BagSetTypeClass
 BaudBagContainerMenuMixin = {
     backdropInfo = {
         bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
@@ -144,6 +148,7 @@ local function setupCleanupOptions(self)
     table.insert(self.checkButtons, cleanupBagsButton)
 end
 
+---@param self ContainerMenu
 local function updateFilterSelection(self)
     for index, flag in AddOnTable.BlizzAPI.EnumerateBagGearFilters() do
         self.BagSpecific.Filter["FilterButton"..index]:SetChecked(self.Container:GetFilterType() == flag)
