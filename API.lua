@@ -237,7 +237,7 @@ API.EnumerateBagGearFilters = ContainerFrameUtil_EnumerateBagGearFilters and Con
 
 -- this 
 API.SupportsContainerSorting = function()
-    return GetExpansionLevel() >= 6
+    return GetExpansionLevel() >= 6 or WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
 end
 
 API.IsNewItem = C_NewItems and C_NewItems.IsNewItem or function() return false end
