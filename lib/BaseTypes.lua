@@ -113,7 +113,7 @@ BagSetType = {
             ---@return number?
             GetFilterType = function(container)
                 if (container.ContainerId ~= AddOnTable.BlizzConstants.BACKPACK_CONTAINER) then
-                    container:GetFilterType()
+                    return container:GetFilterType()
                 end
                 return nil
             end,
