@@ -245,23 +245,26 @@ API.IsNewItem = C_NewItems and C_NewItems.IsNewItem or function() return false e
 if (API.IsBattlePayItem == nil) then
     API.IsBattlePayItem = function() return false end
 end
+local numBagSlots = Constants.InventoryConstants.NumBagSlots
+local numReagentBagSlots = Constants.InventoryConstants.NumReagentBagSlots or 0
+local numEquippableBagSlots = numBagSlots + numReagentBagSlots
 ---@emum BlizzConstants
 AddOnTable.BlizzConstants = {
     REAGENTBANK_CONTAINER = -3, -- REAGENTBANK_CONTAINER (from WoD onwards)
     KEYRING_CONTAINER = Enum.BagIndex and Enum.BagIndex.Keyring or -2, -- KEYRING_CONTAINER (only exists in classic BC and WotLK as well as forever, but different value in forever)
     BANK_CONTAINER = -1, -- BANK_CONTAINER (keyring and bank id swapped in forever)
     BACKPACK_CONTAINER = 0, -- BACKPACK_CONTAINER
-    BACKPACK_CONTAINER_NUM = Constants.InventoryConstants.NumBagSlots, -- NUM_BAG_SLOTS
-    BACKPACK_REAGENT_BAG_NUM = Constants.InventoryConstants.NumReagentBagSlots or 0, -- NUM_REAGENTBAG_SLOTS,
-    BACKPACK_TOTAL_BAGS_NUM = NUM_TOTAL_EQUIPPED_BAG_SLOTS, -- == NUM_BAG_SLOTS + NUM_REAGENTBAG_SLOTS
+    BACKPACK_CONTAINER_NUM = numBagSlots, -- NUM_BAG_SLOTS
+    BACKPACK_REAGENT_BAG_NUM = numReagentBagSlots, -- NUM_REAGENTBAG_SLOTS,
+    BACKPACK_TOTAL_BAGS_NUM = numEquippableBagSlots, -- == NUM_BAG_SLOTS + NUM_REAGENTBAG_SLOTS
     BACKPACK_FIRST_CONTAINER = 0, -- == BACKPACK_CONTAINER
     BACKPACK_LAST_BAG_CONTAINER = Constants.InventoryConstants.NumBagSlots, -- == NUM_BAG_SLOTS
     BACKPACK_FIRST_REAGENT_CONTAINER = Constants.InventoryConstants.NumBagSlots + (Constants.InventoryConstants.NumReagentBagSlots and 1 or 0),
-    BACKPACK_LAST_CONTAINER = Constants.InventoryConstants.NumBagSlots + (Constants.InventoryConstants.NumReagentBagSlots or 0), -- == BACKPACK_CONTAINER + NUM_TOTAL_EQUIPPED_BAG_SLOTS ( == NUM_BAG_SLOTS + NUM_REAGENTBAG_SLOTS)
+    BACKPACK_LAST_CONTAINER = numEquippableBagSlots, -- == BACKPACK_CONTAINER + NUM_TOTAL_EQUIPPED_BAG_SLOTS ( == NUM_BAG_SLOTS + NUM_REAGENTBAG_SLOTS)
     BACKPACK_BASE_SIZE = 16, -- == local copy from ContainerFrame local variable
     BANK_CONTAINER_NUM = 7, -- == NUM_BANKBAGSLOTS
-    BANK_FIRST_CONTAINER = NUM_TOTAL_EQUIPPED_BAG_SLOTS + 1, -- == NUM_TOTAL_EQUIPPED_BAG_SLOTS + 1
-    BANK_LAST_CONTAINER = NUM_TOTAL_EQUIPPED_BAG_SLOTS + 7, -- == NUM_TOTAL_EQUIPPED_BAG_SLOTS + NUM_BANKBAGSLOTS
+    BANK_FIRST_CONTAINER = numEquippableBagSlots + 1, -- == NUM_TOTAL_EQUIPPED_BAG_SLOTS + 1
+    BANK_LAST_CONTAINER = numEquippableBagSlots + 7, -- == NUM_TOTAL_EQUIPPED_BAG_SLOTS + NUM_BANKBAGSLOTS
     BANK_PANEL_TITLE = "",
     BANK_TAB_PURCHASE_PROMPT = "",
     BANK_SLOTS_NUM = NUM_BANKGENERIC_SLOTS,
