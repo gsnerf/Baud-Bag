@@ -148,12 +148,12 @@ local function extendBaseType()
         BagFilterSetFunction = AddOnTable.BlizzAPI.SetBankBagSlotFlag,
         CanInteractWithBags = function() return AddOnTable.Sets[BagSetType.Bank.Id].Containers[1].Frame:IsShown() end,
         FilterData = {
-            GetFilterType = function(container)
+            GetFilterTypes = function(container)
                 local containerId = container.ContainerId
                 if (containerId ~= AddOnTable.BlizzConstants.BANK_CONTAINER) and (containerId ~= AddOnTable.BlizzConstants.REAGENTBANK_CONTAINER) then
-                    container:GetFilterType()
+                    return container:GetFilterTypes()
                 end
-                return nil
+                return {}
             end,
             SetFilterType = function(container, type, value)
                 local containerId = container.ContainerId

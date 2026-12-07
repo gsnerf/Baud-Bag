@@ -82,7 +82,7 @@ local function extendBaseType()
         BagFilterSetFunction = function() end,
         CanInteractWithBags = function() return AddOnTable.Sets[BagSetType.AccountBank.Id].Containers[1].Frame:IsShown() end,
         FilterData = {
-            GetFilterType = function(container) return false end,
+            GetFilterTypes = function(container) return {} end,
             SetFilterType = function(container, type, value) end,
             GetCleanupIgnore = function(container) return false end,
             SetCleanupIgnore = function(container, value) end,

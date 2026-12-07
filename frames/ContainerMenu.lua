@@ -99,6 +99,10 @@ end
 --  container menu itself  
 -- ------------------------------------------------------------------------------
 
+---@class ContainerMenu
+---@field Container Container
+---@field ContainerId number
+---@field BagSet BagSetTypeClass
 BaudBagContainerMenuMixin = {
     backdropInfo = {
         bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
@@ -144,9 +148,19 @@ local function setupCleanupOptions(self)
     table.insert(self.checkButtons, cleanupBagsButton)
 end
 
+---@param self ContainerMenu
 local function updateFilterSelection(self)
+    local activeFilterTypes = self.Container:GetFilterTypes()
+    AddOnTable.Functions.DebugMessage("Temp", "updating filters to", activeFilterTypes)
     for index, flag in AddOnTable.BlizzAPI.EnumerateBagGearFilters() do
-        self.BagSpecific.Filter["FilterButton"..index]:SetChecked(self.Container:GetFilterType() == flag)
+        local isSelected = false
+        for _, activatedFlag in pairs(activeFilterTypes) do
+            AddOnTable.Functions.DebugMessage("Temp", "checking flag against activeFlag", flag, activatedFlag)
+            if (flag == activatedFlag) then
+                isSelected = true
+            end
+        end
+        self.BagSpecific.Filter["FilterButton"..index]:SetChecked(isSelected)
     end
 end
 
@@ -246,7 +260,7 @@ local function finishCleanupButtonSetup(menu)
         cleanupBagsButton:SetText(isReagentBank and AddOnTable.BlizzConstants.BAG_CLEANUP_REAGENT_BANK or AddOnTable.BlizzConstants.BAG_CLEANUP_BANK)
         cleanupBagsButton:SetScript("OnClick", isReagentBank and cleanupBagsButton.SortReagentBankBags or cleanupBagsButton.SortBankBags)
     end
-    if (menu.BagSet == BagSetType.AccountBank.Id) then
+    if (BagSetType.AccountBank ~= nil and menu.BagSet == BagSetType.AccountBank.Id) then
         local cleanupBagsButton = menu.BagSpecific.Cleanup.CleanupBags
         cleanupBagsButton:SetShown(AddOnTable.State.AccountBankOpen)
         cleanupBagsButton:SetText(AddOnTable.BlizzConstants.BAG_CLEANUP_ACCOUNT_BANK)
@@ -382,7 +396,7 @@ end
 -- ------------------------------------------------------------------------------
 
 function AddOnTable:CreateContainerMenuFrame(parentContainer)
-    local menu = CreateFrame("Frame", name, parentContainer.Frame, "BaudBagContainerMenuTemplate")
+    local menu = CreateFrame("Frame", nil, parentContainer.Frame, "BaudBagContainerMenuTemplate")
     menu:Hide()
     menu.BagSet = parentContainer.BagSet.Id
     menu.ContainerId = parentContainer.Id
