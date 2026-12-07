@@ -203,12 +203,12 @@ function Prototype:UpdateBagHighlight()
     end
 end
 
-function Prototype:GetFilterType()
+function Prototype:GetFilterTypes()
     for _, container in pairs(self.SubContainers) do
-        return self.BagSet.FilterData.GetFilterType(container)
+        return self.BagSet.FilterData.GetFilterTypes(container)
     end
 
-    return nil
+    return {}
 end
 
 function Prototype:SetFilterType(type, value)

@@ -110,12 +110,12 @@ BagSetType = {
         FilterData = {
             ---comment
             ---@param container SubContainer
-            ---@return number?
-            GetFilterType = function(container)
+            ---@return Enum.BagSlotFlags[]
+            GetFilterTypes = function(container)
                 if (container.ContainerId ~= AddOnTable.BlizzConstants.BACKPACK_CONTAINER) then
-                    return container:GetFilterType()
+                    return container:GetFilterTypes()
                 end
-                return nil
+                return {}
             end,
             SetFilterType = function(container, type, value)
                 if (container.ContainerId ~= AddOnTable.BlizzConstants.BACKPACK_CONTAINER) then

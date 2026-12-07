@@ -150,8 +150,17 @@ end
 
 ---@param self ContainerMenu
 local function updateFilterSelection(self)
+    local activeFilterTypes = self.Container:GetFilterTypes()
+    AddOnTable.Functions.DebugMessage("Temp", "updating filters to", activeFilterTypes)
     for index, flag in AddOnTable.BlizzAPI.EnumerateBagGearFilters() do
-        self.BagSpecific.Filter["FilterButton"..index]:SetChecked(self.Container:GetFilterType() == flag)
+        local isSelected = false
+        for _, activatedFlag in pairs(activeFilterTypes) do
+            AddOnTable.Functions.DebugMessage("Temp", "checking flag against activeFlag", flag, activatedFlag)
+            if (flag == activatedFlag) then
+                isSelected = true
+            end
+        end
+        self.BagSpecific.Filter["FilterButton"..index]:SetChecked(isSelected)
     end
 end
 

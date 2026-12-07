@@ -212,22 +212,19 @@ function Prototype:GetSlotInfo()
     end
 end
 
-function Prototype:GetFilterType()
-    if (not self.FilterType) then
-        local funcToExec
-
-        funcToExec = self.BagSet.BagFilterGetFunction
-        
-        if (funcToExec) then
-            for _, flag in  AddOnTable.BlizzAPI.EnumerateBagGearFilters() do
-                if (funcToExec(self.ContainerId, flag)) then
-                    self.FilterType = flag
-                end
+---@return Enum.BagSlotFlags[]
+function Prototype:GetFilterTypes()
+    local bagFilterGetFunction = self.BagSet.BagFilterGetFunction
+    local activeFilters = {}
+    if (bagFilterGetFunction) then
+        for _, flag in  AddOnTable.BlizzAPI.EnumerateBagGearFilters() do
+            if (bagFilterGetFunction(self.ContainerId, flag)) then
+                tinsert(activeFilters, flag)
             end
         end
     end
 
-    return self.FilterType
+    return activeFilters
 end
 
 function Prototype:SetFilterType(type, value)
