@@ -1,4 +1,9 @@
 ﻿=== Changelog ===
+v12.1.7.2
+  - [classic] fixed usage of constants not available in classic versions
+  - [forever] fixed bag filtering options not showing in container menu
+  - fixed filtering state not correctly shown in bag menu
+  - added support for selecting multiple filter options (as stock UI does)
 v12.1.7.1
   - [retail] fixed account bank bag button creation due to new bag IDs
   - [forever] fixed handling of invalid theme selection due to not existing keyring art
