@@ -55,6 +55,10 @@
 		<Anchors>
 			<Anchor point="LEFT" x="0" />
 		</Anchors>
+		<KeyValues>
+			<KeyValue key="savedVar" value="" type="string" />
+			<!--KeyValue key="" value="" /-->
+		</KeyValues>
 		<!-- this is taken and adapted from UICheckButtonArtTemplate -->
 		<NormalTexture file="Interface\Buttons\UI-CheckBox-Up">
 			<Size x="26" y="26" />
@@ -92,28 +96,7 @@
 		</Scripts>
 	</CheckButton>
 
-	<CheckButton name="BaudBagOptionsGlobalCheckButtonTemplate" inherits="BaudBagOptionsCheckButtonTemplate" virtual="true">
-		<KeyValues>
-			<KeyValue key="settingsType" value="Global" type="string" />
-		</KeyValues>
-	</CheckButton>
-
-	<CheckButton name="BaudBagOptionsBagSetCheckButtonTemplate" inherits="BaudBagOptionsCheckButtonTemplate" virtual="true">
-		<KeyValues>
-			<KeyValue key="settingsType" value="BagSet" type="string" />
-		</KeyValues>
-	</CheckButton>
-
-	<CheckButton name="BaudBagOptionsContainerCheckButtonTemplate" inherits="BaudBagOptionsCheckButtonTemplate" virtual="true">
-		<KeyValues>
-			<KeyValue key="settingsType" value="Container" type="string" />
-		</KeyValues>
-	</CheckButton>
-
 	<CheckButton name="BaudBagOptionsBagJoinCheckButtonTemplate" inherits="BaudBagOptionsCheckButtonTemplate" virtual="true">
-		<KeyValues>
-			<KeyValue key="settingsType" value="BagJoin" type="string" />
-		</KeyValues>
 		<Size x="26" y="26" />
 	</CheckButton>
 
@@ -149,7 +132,7 @@
 
 	<Frame name="BaudBagOptionsBagSetTemplate" mixin="BaudBagOptionsBagSetMixin" virtual="true">
 		<Frames>
-			<CheckButton parentKey="EnabledCheck" inherits="BaudBagOptionsBagSetCheckButtonTemplate">
+			<CheckButton parentKey="EnabledCheck" inherits="BaudBagOptionsCheckButtonTemplate">
 				<KeyValues>
 					<KeyValue key="savedVar" value="Enabled" type="string" />
 				</KeyValues>
@@ -179,7 +162,7 @@
 				</Scripts>
 			</Frame>
 
-			<CheckButton parentKey="CloseAllCheck" inherits="BaudBagOptionsBagSetCheckButtonTemplate">
+			<CheckButton parentKey="CloseAllCheck" inherits="BaudBagOptionsCheckButtonTemplate">
 				<KeyValues>
 					<KeyValue key="savedVar" value="CloseAll" type="string" />
 				</KeyValues>
@@ -226,19 +209,19 @@
 				</Anchors>
 			</Frame>
 
-			<CheckButton name="$parentCheckButton1" parentKey="CheckButton1" inherits="BaudBagOptionsContainerCheckButtonTemplate" id="1">
+			<CheckButton name="$parentCheckButton1" parentKey="CheckButton1" inherits="BaudBagOptionsCheckButtonTemplate" id="1">
 				<Anchors>
 					<Anchor point="TOPLEFT" relativeKey="$parent.BackgroundSelection" relativePoint="BOTTOMLEFT" x="-5" y="-7" />
 				</Anchors>
 			</CheckButton>
 
-			<CheckButton name="$parentCheckButton2" parentKey="CheckButton2" inherits="BaudBagOptionsContainerCheckButtonTemplate" id="2">
+			<CheckButton name="$parentCheckButton2" parentKey="CheckButton2" inherits="BaudBagOptionsCheckButtonTemplate" id="2">
 				<Anchors>
 					<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton1" relativePoint="BOTTOMLEFT" x="0" y="8" />
 				</Anchors>
 			</CheckButton>
 
-			<CheckButton name="$parentCheckButton3" parentKey="CheckButton3" inherits="BaudBagOptionsContainerCheckButtonTemplate" id="3">
+			<CheckButton name="$parentCheckButton3" parentKey="CheckButton3" inherits="BaudBagOptionsCheckButtonTemplate" id="3">
 				<Anchors>
 					<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton2" relativePoint="BOTTOMLEFT" x="0" y="8" />
 				</Anchors>
@@ -301,37 +284,37 @@
 					</Frame>
 
 
-					<CheckButton name="$parentCheckButton1" parentKey="CheckButton1" inherits="BaudBagOptionsGlobalCheckButtonTemplate" id="1">
+					<CheckButton name="$parentCheckButton1" parentKey="CheckButton1" inherits="BaudBagOptionsCheckButtonTemplate" id="1">
 						<Anchors>
 							<Anchor point="TOPLEFT" relativeKey="$parent.Header" relativePoint="BOTTOMLEFT" x="20" y="-7" />
 						</Anchors>
 					</CheckButton>
 
-					<CheckButton name="$parentCheckButton2" parentKey="CheckButton2" inherits="BaudBagOptionsGlobalCheckButtonTemplate" id="2">
+					<CheckButton name="$parentCheckButton2" parentKey="CheckButton2" inherits="BaudBagOptionsCheckButtonTemplate" id="2">
 						<Anchors>
 							<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton1" relativePoint="BOTTOMLEFT" y="-4" />
 						</Anchors>
 					</CheckButton>
 
-					<CheckButton name="$parentCheckButton3" parentKey="CheckButton3" inherits="BaudBagOptionsGlobalCheckButtonTemplate" id="3">
+					<CheckButton name="$parentCheckButton3" parentKey="CheckButton3" inherits="BaudBagOptionsCheckButtonTemplate" id="3">
 						<Anchors>
 							<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton2" relativePoint="BOTTOMLEFT" y="-4" />
 						</Anchors>
 					</CheckButton>
 
-					<CheckButton name="$parentCheckButton4" parentKey="CheckButton4" inherits="BaudBagOptionsGlobalCheckButtonTemplate" id="4">
+					<CheckButton name="$parentCheckButton4" parentKey="CheckButton4" inherits="BaudBagOptionsCheckButtonTemplate" id="4">
 						<Anchors>
 							<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton3" relativePoint="BOTTOMLEFT" y="-4" />
 						</Anchors>
 					</CheckButton>
 
-					<CheckButton name="$parentCheckButton5" parentKey="CheckButton5" inherits="BaudBagOptionsGlobalCheckButtonTemplate" id="5">
+					<CheckButton name="$parentCheckButton5" parentKey="CheckButton5" inherits="BaudBagOptionsCheckButtonTemplate" id="5">
 						<Anchors>
 							<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton4" relativePoint="BOTTOMLEFT" y="-4" />
 						</Anchors>
 					</CheckButton>
 
-					<CheckButton name="$parentCheckButton6" parentKey="CheckButton6" inherits="BaudBagOptionsGlobalCheckButtonTemplate" id="6">
+					<CheckButton name="$parentCheckButton6" parentKey="CheckButton6" inherits="BaudBagOptionsCheckButtonTemplate" id="6">
 						<Anchors>
 							<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton5" relativePoint="BOTTOMLEFT" y="-4" />
 						</Anchors>
