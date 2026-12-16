@@ -140,6 +140,12 @@ end
 ---@field GroupContainer OptionsGroupContainer the group representing the container options for a specific bag set
 BaudBagOptionsMixin = {}
 
+local function globalPositionReset(self)
+    AddOnTable.Functions.ForEachContainer(function(bagSet, containerId, container)
+        self:ResetContainerPosition(bagSet, containerId, container)
+    end)
+end
+
 --[[
     Needed functions:
     - option window loaded => nothing done at all for the moment
@@ -175,6 +181,7 @@ function BaudBagOptionsMixin:Initialize(event, ...)
     self.GroupGlobal.Header.Label:SetText(Localized.OptionsGroupGlobal)
     self.GroupGlobal.ResetPositionsButton.Text:SetText(Localized.OptionsResetAllPositions)
     self.GroupGlobal.ResetPositionsButton.tooltipText = Localized.OptionsResetAllPositionsTooltip
+    self.GroupGlobal.ResetPositionsButton.ResetPosition = globalPositionReset
 
     -- localized global checkbox labels
     for Key, Value in ipairs(AddOnTable.ConfigOptions.Global.CheckButtons) do
@@ -315,24 +322,20 @@ end
 
 hooksecurefunc(AddOnTable, "Configuration_Updated", function(self) BaudBagOptions:Update() end)
 
-local function ResetContainerPosition(bagSet, containerId, container)
+PositionResetMixin = {}
+
+function PositionResetMixin:ResetContainerPosition(bagSet, containerId, container)
     container.Frame:ClearAllPoints()
     container.Frame:SetPoint("CENTER", UIParent)
     local x, y = container.Frame:GetCenter()
     BBConfig[bagSet][containerId].Coords = {x, y}
 end
 
-PositionResetMixin = {}
 function PositionResetMixin:ResetPosition()
-    if (self:GetParent() == BaudBagOptions.GroupGlobal) then
-        AddOnTable.Functions.ForEachContainer(function(bagSet, containerId, container)
-            ResetContainerPosition(bagSet, containerId, container)
-        end)
-    else
-        local container = AddOnTable.Sets[SelectedBags].Containers[SelectedContainer]
-        ResetContainerPosition(SelectedBags, SelectedContainer, container)
-    end
+    -- wrapper method because I apparently can't just easily override this method
+    self.ResetPosition(self)
 end
+
 
 ---@class OptionsGroupContainer
 ---@field Header FontString
@@ -444,6 +447,11 @@ local function BackgroundSelection_isSelected(themeId)
     return themeId == BBConfig[SelectedBags][SelectedContainer].Theme
 end
 
+local function containerPositionReset(self)
+    local container = AddOnTable.Sets[SelectedBags].Containers[SelectedContainer]
+    self:ResetContainerPosition(SelectedBags, SelectedContainer, container)
+end
+
 --- Initializes the BagSet group frame:
 --- * puts localized texts on all UI elements
 --- * hooks events
@@ -454,6 +462,7 @@ function BaudBagOptionsBagSetMixin:Initialize()
     self.NameInput.Text:SetText(Localized.ContainerName)
     self.ResetPositionButton.Text:SetText(Localized.OptionsResetContainerPosition)
     self.ResetPositionButton.tooltipText = Localized.OptionsResetContainerPositionTooltip
+    self.ResetPositionButton.ResetPosition = containerPositionReset
     self.BackgroundSelection:SetDefaultText(Localized.Background)
     
     -- localized checkbox labels
