@@ -35,6 +35,39 @@ BACKDROP_BB_OPTIONS_CONTAINER = {
 	insets = { left = 5, right = 5, top = 5, bottom = 5 },
 }
 
+
+---@param savedVar string name of the variable to update
+---@param value number the numerical value to store
+local function storeGlobalSliderValue(savedVar, value)
+    AddOnTable.Functions.DebugMessage("Options", "Updating value of global slider for "..savedVar.." to "..value)
+        
+    -- save BBConfig entry
+    BBConfig[savedVar] = value
+
+    AddOnTable.Functions.ForEachOpenContainer(
+        function (container)
+            container:Update()
+        end
+    )
+end
+
+---@param savedVar string name of the variable to update
+---@param value number the numerical value to store
+local function storeContainerSliderValue(savedVar, value)
+    AddOnTable.Functions.DebugMessage("Options", "Updating value of container slider for "..savedVar.." to "..value)
+
+    -- save BBConfig entry
+    BBConfig[SelectedBags][SelectedContainer][savedVar] = value
+
+    -- cause the appropriate update  -- TODO: move to BaudBagBBConfig save?
+    if (savedVar == "Scale") then
+        AddOnTable.Sets[SelectedBags].Containers[SelectedContainer]:UpdateFromConfig()
+    elseif (savedVar=="Columns") then
+        AddOnTable.Sets[SelectedBags].Containers[SelectedContainer]:Rebuild()
+        AddOnTable.Sets[SelectedBags].Containers[SelectedContainer]:Update()
+    end
+end
+
 ---@class BaudBagOptions: Frame
 ---@field GroupContainer OptionsGroupContainer the group representing the container options for a specific bag set
 BaudBagOptionsMixin = {}
@@ -91,6 +124,9 @@ function BaudBagOptionsMixin:Initialize(event, ...)
         slider.High:SetText(Value.High)
         slider.tooltipText = Value.TooltipText
         slider.valueStep   = Value.Step
+        slider.description = Value.Text
+        slider.savedVar    = Value.SavedVar
+        slider.storeSliderValue = storeGlobalSliderValue
     end
 
     self.GroupContainer:Initialize()
@@ -163,14 +199,7 @@ function BaudBagOptionsSliderTemplateMixin:OnValueChanged()
     --[[ END !!!TEMPORARY!!! ]]--
 
     -- update description of slider
-    if (self:GetParent() == BaudBagOptions.GroupGlobal) then
-        local sliderText = BaudBagOptions.GroupGlobal["Slider"..self:GetID()].Text
-        sliderText:SetText( format( AddOnTable.ConfigOptions.Global.SliderBars[self:GetID()].Text, self:GetValue() ) )
-    else
-        local sliderText = BaudBagOptions.GroupContainer.BagSet["Slider"..self:GetID()].Text
-        sliderText:SetText( format( AddOnTable.ConfigOptions.Container.SliderBars[self:GetID()].Text, self:GetValue() ) )
-    end
-    
+    self.Text:SetText( format( self.description, self:GetValue() ) )
     
     -- events are also called when values are set on load, make sure to not end in an update loop
     if Updating then
@@ -178,35 +207,7 @@ function BaudBagOptionsSliderTemplateMixin:OnValueChanged()
         return
     end
     
-    if (self:GetParent() == BaudBagOptions.GroupGlobal) then
-        AddOnTable.Functions.DebugMessage("Options", "Updating value of global slider with id "..self:GetID().." to "..self:GetValue())
-        
-        -- save BBConfig entry
-        local SavedVar = AddOnTable.ConfigOptions.Global.SliderBars[self:GetID()].SavedVar
-        AddOnTable.Functions.DebugMessage("Options", "The variable associated with this value is "..SavedVar)
-        BBConfig[SavedVar] = self:GetValue()
-
-        AddOnTable.Functions.ForEachOpenContainer(
-            function (container)
-                container:Update()
-            end
-        )
-    else
-        AddOnTable.Functions.DebugMessage("Options", "Updating value of container slider with id "..self:GetID().." to "..self:GetValue())
-
-        -- save BBConfig entry
-        local SavedVar = AddOnTable.ConfigOptions.Container.SliderBars[self:GetID()].SavedVar
-        AddOnTable.Functions.DebugMessage("Options", "The variable associated with this value is "..SavedVar)
-        BBConfig[SelectedBags][SelectedContainer][SavedVar] = self:GetValue()
-
-        -- cause the appropriate update  -- TODO: move to BaudBagBBConfig save?
-        if (SavedVar == "Scale") then
-            AddOnTable.Sets[SelectedBags].Containers[SelectedContainer]:UpdateFromConfig()
-        elseif (SavedVar=="Columns") then
-            AddOnTable.Sets[SelectedBags].Containers[SelectedContainer]:Rebuild()
-            AddOnTable.Sets[SelectedBags].Containers[SelectedContainer]:Update()
-        end
-    end
+    self.storeSliderValue(self.savedVar, self:GetValue())
 end
 
 
@@ -398,6 +399,9 @@ function BaudBagOptionsBagSetMixin:Initialize()
         slider.High:SetText(Value.High)
         slider.tooltipText = Value.TooltipText
         slider.valueStep   = Value.Step
+        slider.description = Value.Text
+        slider.savedVar    = Value.SavedVar
+        slider.storeSliderValue = storeContainerSliderValue
     end
 
     CreateBagSetBagButtons(self)

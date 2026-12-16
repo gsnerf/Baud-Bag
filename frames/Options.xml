@@ -119,6 +119,10 @@
 
 	<Slider name="BaudBagOptionsSliderTemplate" inherits="MinimalSliderTemplate" mixin="BaudBagOptionsSliderTemplateMixin" virtual="true">
 		<Size x="200" y="18" />
+		<KeyValues>
+			<KeyValue key="description" value="to replace" type="string" />
+			<KeyValue key="savedVar" value="" type="string" />
+		</KeyValues>
 		<Layers>
 			<Layer level="ARTWORK">
 				<FontString name="$parentText" parentKey="Text" inherits="GameFontHighlight">
