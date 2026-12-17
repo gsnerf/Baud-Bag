@@ -6,16 +6,6 @@ local Localized = AddOnTable.Localized
 local Prefix    = "BaudBagOptions"
 local Updating  = false
 
-BACKDROP_BB_OPTIONS_CONTAINER = {
-	bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
-	edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-	tile = true,
-	tileEdge = true,
-	tileSize = 16,
-	edgeSize = 16,
-	insets = { left = 5, right = 5, top = 5, bottom = 5 },
-}
-
 ---@class BaudBagOptions: Frame
 ---@field GroupContainer OptionsGroupContainer the group representing the container options for a specific bag set
 BaudBagOptionsMixin = {}
