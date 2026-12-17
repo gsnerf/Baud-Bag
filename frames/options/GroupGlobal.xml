@@ -1,0 +1,72 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/ https://raw.githubusercontent.com/Gethe/wow-ui-source/live/Interface/AddOns/Blizzard_SharedXML/UI.xsd">
+
+    <Script file="GroupGlobal.lua" />
+
+    <Frame name="BaudBagOptionsGroupGlobalTemplate" mixin="BaudBagOptionsGroupGlobalMixin" virtual="true">
+		<Size y="230" />
+
+		<Frames>
+			<Frame parentKey="Header" inherits="BaudBagGroupHeaderTemplate">
+				<Anchors>
+					<Anchor point="TOPLEFT" />
+					<Anchor point="RIGHT" />
+				</Anchors>
+			</Frame>
+
+
+			<CheckButton name="$parentCheckButton1" parentKey="CheckButton1" inherits="BaudBagOptionsCheckButtonTemplate" id="1">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.Header" relativePoint="BOTTOMLEFT" x="20" y="-7" />
+				</Anchors>
+			</CheckButton>
+
+			<CheckButton name="$parentCheckButton2" parentKey="CheckButton2" inherits="BaudBagOptionsCheckButtonTemplate" id="2">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton1" relativePoint="BOTTOMLEFT" y="-4" />
+				</Anchors>
+			</CheckButton>
+
+			<CheckButton name="$parentCheckButton3" parentKey="CheckButton3" inherits="BaudBagOptionsCheckButtonTemplate" id="3">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton2" relativePoint="BOTTOMLEFT" y="-4" />
+				</Anchors>
+			</CheckButton>
+
+			<CheckButton name="$parentCheckButton4" parentKey="CheckButton4" inherits="BaudBagOptionsCheckButtonTemplate" id="4">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton3" relativePoint="BOTTOMLEFT" y="-4" />
+				</Anchors>
+			</CheckButton>
+
+			<CheckButton name="$parentCheckButton5" parentKey="CheckButton5" inherits="BaudBagOptionsCheckButtonTemplate" id="5">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton4" relativePoint="BOTTOMLEFT" y="-4" />
+				</Anchors>
+			</CheckButton>
+
+			<CheckButton name="$parentCheckButton6" parentKey="CheckButton6" inherits="BaudBagOptionsCheckButtonTemplate" id="6">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton5" relativePoint="BOTTOMLEFT" y="-4" />
+				</Anchors>
+			</CheckButton>
+
+			<Slider parentKey="Slider1" minValue="0.5" maxValue="2.5" valueStep="0.1" inherits="BaudBagOptionsSliderTemplate" id="1">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton4" relativePoint="TOPRIGHT" x="175" y="-15" />
+				</Anchors>
+			</Slider>
+
+			<Button parentKey="ResetPositionsButton" inherits="UIPanelButtonTemplate" mixin="PositionResetMixin">
+				<Size x="200" y="22"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton6" relativePoint="BOTTOMLEFT" y="-4" />
+				</Anchors>
+				<Scripts>
+					<OnClick method="ResetPosition" />
+				</Scripts>
+			</Button>
+
+		</Frames>
+	</Frame>
+
+</Ui>
