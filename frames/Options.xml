@@ -25,29 +25,6 @@
 		</Layers>
 	</Frame>
 
-	<!-- TEMPLATES FOR DYNAMICALLY GENERATED VISUAL ELEMENTS (see lua file) -->
-
-	<!-- This represents a clickable (check) Bag Button which will select the current container for options -->
-	<Button name="BaudBagOptionsBagTemplate" inherits="BaudBag_BagButton" virtual="true">
-		<Size x="37" y="37" />
-		<Layers>
-            <Layer level="OVERLAY">
-                <Texture parentKey="SlotHighlightTexture" alphaMode="ADD" file="Interface\Buttons\CheckButtonHilight" setAllPoints="true" hidden="true"/>
-            </Layer>
-        </Layers>
-		<Scripts>
-			<OnClick function="BaudBagOptionsBag_OnClick" />
-		</Scripts>
-	</Button>
-
-	<!-- this is the visual representation of a container in which bags are joined (border around the joined bags) -->
-	<Frame name="BaudBagOptionsContainerTemplate" virtual="true" inherits="BackdropTemplate">
-		<KeyValues>
-			<KeyValue key="backdropInfo" value="BACKDROP_BB_OPTIONS_CONTAINER" type="global"/>
-		</KeyValues>
-
-		<Size x="1" y="50" />
-	</Frame>
 
 	<!-- TEMPLATES USED IN THE XML DECLARATION OF THE FRAME-->
 	<CheckButton name="BaudBagOptionsCheckButtonTemplate" mixin="BaudBagOptionsCheckButtonMixin" virtual="true">
@@ -57,7 +34,6 @@
 		</Anchors>
 		<KeyValues>
 			<KeyValue key="savedVar" value="" type="string" />
-			<!--KeyValue key="" value="" /-->
 		</KeyValues>
 		<!-- this is taken and adapted from UICheckButtonArtTemplate -->
 		<NormalTexture file="Interface\Buttons\UI-CheckBox-Up">
@@ -96,10 +72,6 @@
 		</Scripts>
 	</CheckButton>
 
-	<CheckButton name="BaudBagOptionsBagJoinCheckButtonTemplate" inherits="BaudBagOptionsCheckButtonTemplate" virtual="true">
-		<Size x="26" y="26" />
-	</CheckButton>
-
 	<Slider name="BaudBagOptionsSliderTemplate" inherits="MinimalSliderTemplate" mixin="BaudBagOptionsSliderTemplateMixin" virtual="true">
 		<Size x="200" y="18" />
 		<KeyValues>
@@ -130,125 +102,7 @@
 		</Scripts>
 	</Slider>
 
-	<Frame name="BaudBagOptionsBagSetTemplate" mixin="BaudBagOptionsBagSetMixin" virtual="true">
-		<Frames>
-			<CheckButton parentKey="EnabledCheck" inherits="BaudBagOptionsCheckButtonTemplate">
-				<KeyValues>
-					<KeyValue key="savedVar" value="Enabled" type="string" />
-				</KeyValues>
-				<Anchors>
-					<Anchor point="TOPLEFT" x="5" y="-5" />
-				</Anchors>
-			</CheckButton>
-
-			<Frame parentKey="LinkedSet" mixin="BaudBagLinkedSetMixin">
-				<Size x="12" y="26" />
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.EnabledCheck" relativePoint="TOPRIGHT" />
-				</Anchors>
-				<Layers>
-					<Layer level="ARTWORK">
-						<Texture parentKey="Image" file="interface\tradeskillframe\ui-tradeskill-linkbutton">
-							<Size x="12" y="10" />
-							<Anchors>
-								<Anchor point="TOPLEFT" x="0" y="-8" />
-							</Anchors>
-							<TexCoords left="0.125" right="0.718" top="0" bottom="0.5"/>
-						</Texture>
-					</Layer>
-				</Layers>
-				<Scripts>
-					<OnEnter method="LinkedSet_OnEnter" />
-				</Scripts>
-			</Frame>
-
-			<CheckButton parentKey="CloseAllCheck" inherits="BaudBagOptionsCheckButtonTemplate">
-				<KeyValues>
-					<KeyValue key="savedVar" value="CloseAll" type="string" />
-				</KeyValues>
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.LinkedSet" relativePoint="TOPRIGHT" x="10" />
-				</Anchors>
-			</CheckButton>
-
-			<!-- THIS is where the bag icons are getting auto-generated on init! -->
-			<Frame parentKey="BagFrame">
-				<Anchors>
-					<Anchor point="TOP" y="-40" />
-					<Anchor point="LEFT" />
-					<Anchor point="RIGHT" />
-				</Anchors>
-				<Size y="80" />
-			</Frame>
-
-			<EditBox inherits="InputBoxTemplate" parentKey="NameInput" letters="40" autoFocus="false">
-				<Size x="200" y="16" />
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.BagFrame" relativePoint="BOTTOMLEFT" x="40" y="-20" />
-				</Anchors>
-				<Layers>
-					<Layer level="ARTWORK">
-						<FontString parentKey="Text" inherits="GameFontNormalSmall">
-							<Anchors>
-								<Anchor point="BOTTOMLEFT" relativeKey="$parent" relativePoint="TOPLEFT" x="-5" y="5" />
-							</Anchors>
-						</FontString>
-					</Layer>
-				</Layers>
-				<Scripts>
-					<OnEscapePressed>
-						self:ClearFocus();
-					</OnEscapePressed>
-					<OnTextChanged function="BaudBagOptionsNameEditBox_OnTextChanged" /> 
-				</Scripts>
-			</EditBox>
-
-			<Frame parentKey="BackgroundSelection" inherits="BaudBagOptionsDropdownTemplate">
-				<Anchors>
-					<Anchor point="LEFT" relativeKey="$parent.NameInput" relativePoint="RIGHT" x="40" y="0" />
-				</Anchors>
-			</Frame>
-
-			<CheckButton name="$parentCheckButton1" parentKey="CheckButton1" inherits="BaudBagOptionsCheckButtonTemplate" id="1">
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.BackgroundSelection" relativePoint="BOTTOMLEFT" x="-5" y="-7" />
-				</Anchors>
-			</CheckButton>
-
-			<CheckButton name="$parentCheckButton2" parentKey="CheckButton2" inherits="BaudBagOptionsCheckButtonTemplate" id="2">
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton1" relativePoint="BOTTOMLEFT" x="0" y="8" />
-				</Anchors>
-			</CheckButton>
-
-			<CheckButton name="$parentCheckButton3" parentKey="CheckButton3" inherits="BaudBagOptionsCheckButtonTemplate" id="3">
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton2" relativePoint="BOTTOMLEFT" x="0" y="8" />
-				</Anchors>
-			</CheckButton>
-
-			<Slider parentKey="Slider1" minValue="2" maxValue="40" valueStep="1" inherits="BaudBagOptionsSliderTemplate" id="1">
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.NameInput" relativePoint="BOTTOMLEFT" x="-2" y="-22" />
-				</Anchors>
-			</Slider>
-			<Slider parentKey="Slider2" minValue="50" maxValue="200" valueStep="1" inherits="BaudBagOptionsSliderTemplate" id="2">
-				<Anchors>
-					<Anchor point="TOP" relativeKey="$parent.Slider1" relativePoint="BOTTOM" y="-15" />
-				</Anchors>
-			</Slider>
-
-			<Button parentKey="ResetPositionButton" inherits="UIPanelButtonTemplate" mixin="PositionResetMixin">
-				<Size x="175" y="22"/>
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton3" relativePoint="BOTTOMLEFT" x="3" y="0" />
-				</Anchors>
-				<Scripts>
-					<OnClick method="ResetPosition" />
-				</Scripts>
-			</Button>
-		</Frames>
-	</Frame>
+	<Include file="options/GroupContainer.xml" />
 
 	<!-- actual frame -->
 	<Frame name="BaudBagOptions" mixin="BaudBagOptionsMixin">
@@ -339,52 +193,11 @@
 				</Frames>
 			</Frame>
 
-			<Frame parentKey="GroupContainer" mixin="BaudBagOptionsGroupContainerMixin">
+			<Frame parentKey="GroupContainer" inherits="BaudBagOptionsGroupContainerTemplate">
 				<Anchors>
 					<Anchor point="TOPLEFT" relativeKey="$parent.GroupGlobal" relativePoint="BOTTOMLEFT" y="-5" />
 					<Anchor point="BOTTOMRIGHT" x="-10" y="10" />
 				</Anchors>
-				<Size y="200" />
-				<Layers>
-					<Layer level="BACKGROUND">
-						<FontString parentKey="Header" inherits="GameFontHighlightLarge">
-							<Anchors>
-								<Anchor point="TOPLEFT"/>
-							</Anchors>
-						</FontString>
-					</Layer>
-				</Layers>
-				<Frames>
-					<!--
-						there will be buttons generated automatically in the OnLoad script of the group frame, that are similar to this:
-						<Button parentKey="BagSetTab" inherits="MinimalTabTemplate">
-						    <Size y="37"/>
-							<KeyValues>
-								<KeyValue key="tabText" value="BagSetName" />
-							</KeyValues>
-							<Anchors>
-								<Anchor point="TOPRIGHT" relativePoint="TOPRIGHT" x="-30" y="10"/>
-							</Anchors>
-						</Button>
-
-						Above is the anchor for the first tab button, all following tab buttons will be anchored to the previous one like this:
-						<Anchor point="TOPRIGHT" relativeKey="$parent.BagSetTab" relativePoint="TOPLEFT" x="0" y="0"/>
-					-->
-					<Frame parentKey="BagSet" inherits="BaudBagOptionsBagSetTemplate">
-						<Anchors>
-							<Anchor point="TOPLEFT" x="5" y="-27" />
-							<Anchor point="BOTTOMRIGHT" x="-5" y="1" />
-						</Anchors>
-						<Layers>
-							<Layer level="BACKGROUND">
-								<Texture parentKey="Background" file="interface/addons/baudbag/frames/options_tabbed_background">
-									<TextureSliceMargins left="6" right="6" top="6" bottom="6"/>
-									<TextureSliceMode mode="Tiled"/>
-								</Texture>
-							</Layer>
-						</Layers>
-					</Frame>
-				</Frames>
 			</Frame>
 
 		</Frames>
