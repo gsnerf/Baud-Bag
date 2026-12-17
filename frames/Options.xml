@@ -102,7 +102,7 @@
 		</Scripts>
 	</Slider>
 
-	<Frame name="BaudBagOptionsGroupGlobalTemplate" virtual="true">
+	<Frame name="BaudBagOptionsGroupGlobalTemplate" mixin="BaudBagOptionsGroupGlobalMixin" virtual="true">
 		<Size y="230" />
 
 		<Frames>

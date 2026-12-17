@@ -16,46 +16,9 @@ BACKDROP_BB_OPTIONS_CONTAINER = {
 	insets = { left = 5, right = 5, top = 5, bottom = 5 },
 }
 
-
----@param savedVar string name of the variable to update
----@param value number the numerical value to store
-local function storeGlobalSliderValue(savedVar, value)
-    AddOnTable.Functions.DebugMessage("Options", "Updating value of global slider for "..savedVar.." to "..value)
-        
-    -- save BBConfig entry
-    BBConfig[savedVar] = value
-
-    AddOnTable.Functions.ForEachOpenContainer(
-        function (container)
-            container:Update()
-        end
-    )
-end
-
----@param savedVar string the name of the saved variable to change
----@param value boolean the new value to store
-local function storeGlobalCheckboxValue(savedVar, value)
-    AddOnTable.Functions.DebugMessage("Options", "Update global variable: "..savedVar)
-    BBConfig[savedVar] = value
-
-    if (savedVar == "RarityColor") then
-        AddOnTable.Functions.ForEachOpenContainer(
-            function (container)
-                container:Update()
-            end
-        )
-    end
-end
-
 ---@class BaudBagOptions: Frame
 ---@field GroupContainer OptionsGroupContainer the group representing the container options for a specific bag set
 BaudBagOptionsMixin = {}
-
-local function globalPositionReset(self)
-    AddOnTable.Functions.ForEachContainer(function(bagSet, containerId, container)
-        self:ResetContainerPosition(bagSet, containerId, container)
-    end)
-end
 
 --[[
     Needed functions:
@@ -89,34 +52,7 @@ function BaudBagOptionsMixin:Initialize(event, ...)
     self.Title:SetText("Baud Bag "..Localized.Options)
     self.Version:SetText("(v"..AddOnTable.BlizzAPI.GetAddOnMetadata("BaudBag","Version")..")")
     
-    self.GroupGlobal.Header.Label:SetText(Localized.OptionsGroupGlobal)
-    self.GroupGlobal.ResetPositionsButton.Text:SetText(Localized.OptionsResetAllPositions)
-    self.GroupGlobal.ResetPositionsButton.tooltipText = Localized.OptionsResetAllPositionsTooltip
-    self.GroupGlobal.ResetPositionsButton.ResetPosition = globalPositionReset
-
-    -- localized global checkbox labels
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Global.CheckButtons) do
-        local checkButton = self.GroupGlobal["CheckButton"..Key]
-        checkButton:UpdateText(Value.Text, Value.TooltipText)
-        checkButton.savedVar = Value.SavedVar
-        checkButton.storeCheckboxValue = storeGlobalCheckboxValue
-
-        if (not Value.CanBeSet) then
-            checkButton:Disable()
-            checkButton:SetText(Value.Text.." ("..Value.UnavailableText..")")
-        end
-    end
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Global.SliderBars) do
-        local slider = self.GroupGlobal["Slider"..Key]
-        slider.Low:SetText(Value.Low)
-        slider.High:SetText(Value.High)
-        slider.tooltipText = Value.TooltipText
-        slider.valueStep   = Value.Step
-        slider.description = Value.Text
-        slider.savedVar    = Value.SavedVar
-        slider.storeSliderValue = storeGlobalSliderValue
-    end
-
+    self.GroupGlobal:Initialize()
     self.GroupContainer:Initialize()
     self.GroupContainer.BagSet:Initialize()
 
@@ -185,25 +121,8 @@ end
 
 function BaudBagOptionsMixin:Update()
     Updating = true
-
-    -- load global checkbox and slider values
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Global.CheckButtons) do
-        local Button = self.GroupGlobal["CheckButton"..Key]
-        Button:SetChecked(BBConfig[Value.SavedVar])
-    end
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Global.SliderBars) do
-        local slider = self.GroupGlobal["Slider"..Key]
-        slider:SetValue(BBConfig[Value.SavedVar])
-
-        if (Value.DependsOn ~= nil and not BBConfig[Value.DependsOn]) then
-            slider:Disable()
-            slider.Text:SetFontObject("GameFontDisable")
-        else
-            slider:Enable()
-            slider.Text:SetFontObject("GameFontNormal")
-        end
-    end
     
+    self.GroupGlobal:UpdateContent()
     self.GroupContainer.BagSet:UpdateContent()
 
     Updating = false
@@ -266,3 +185,93 @@ function BaudBagOptionsCheckButtonMixin:OnClick()
 end
 
 hooksecurefunc(AddOnTable, "Configuration_Loaded", function() BaudBagOptions:Initialize() end)
+
+
+---@class OptionsGroupGlobal
+---@field Header FontString
+BaudBagOptionsGroupGlobalMixin = {}
+
+local function globalPositionReset(self)
+    AddOnTable.Functions.ForEachContainer(function(bagSet, containerId, container)
+        self:ResetContainerPosition(bagSet, containerId, container)
+    end)
+end
+
+---@param savedVar string the name of the saved variable to change
+---@param value boolean the new value to store
+local function storeGlobalCheckboxValue(savedVar, value)
+    AddOnTable.Functions.DebugMessage("Options", "Update global variable: "..savedVar)
+    BBConfig[savedVar] = value
+
+    if (savedVar == "RarityColor") then
+        AddOnTable.Functions.ForEachOpenContainer(
+            function (container)
+                container:Update()
+            end
+        )
+    end
+end
+
+---@param savedVar string name of the variable to update
+---@param value number the numerical value to store
+local function storeGlobalSliderValue(savedVar, value)
+    AddOnTable.Functions.DebugMessage("Options", "Updating value of global slider for "..savedVar.." to "..value)
+        
+    -- save BBConfig entry
+    BBConfig[savedVar] = value
+
+    AddOnTable.Functions.ForEachOpenContainer(
+        function (container)
+            container:Update()
+        end
+    )
+end
+
+function BaudBagOptionsGroupGlobalMixin:Initialize()
+    self.Header.Label:SetText(Localized.OptionsGroupGlobal)
+    self.ResetPositionsButton.Text:SetText(Localized.OptionsResetAllPositions)
+    self.ResetPositionsButton.tooltipText = Localized.OptionsResetAllPositionsTooltip
+    self.ResetPositionsButton.ResetPosition = globalPositionReset
+
+    -- localized global checkbox labels
+    for Key, Value in ipairs(AddOnTable.ConfigOptions.Global.CheckButtons) do
+        local checkButton = self["CheckButton"..Key]
+        checkButton:UpdateText(Value.Text, Value.TooltipText)
+        checkButton.savedVar = Value.SavedVar
+        checkButton.storeCheckboxValue = storeGlobalCheckboxValue
+
+        if (not Value.CanBeSet) then
+            checkButton:Disable()
+            checkButton:SetText(Value.Text.." ("..Value.UnavailableText..")")
+        end
+    end
+    for Key, Value in ipairs(AddOnTable.ConfigOptions.Global.SliderBars) do
+        local slider = self["Slider"..Key]
+        slider.Low:SetText(Value.Low)
+        slider.High:SetText(Value.High)
+        slider.tooltipText = Value.TooltipText
+        slider.valueStep   = Value.Step
+        slider.description = Value.Text
+        slider.savedVar    = Value.SavedVar
+        slider.storeSliderValue = storeGlobalSliderValue
+    end
+end
+
+function BaudBagOptionsGroupGlobalMixin:UpdateContent()
+    for Key, Value in ipairs(AddOnTable.ConfigOptions.Global.CheckButtons) do
+        local Button = self["CheckButton"..Key]
+        Button:SetChecked(BBConfig[Value.SavedVar])
+    end
+    for Key, Value in ipairs(AddOnTable.ConfigOptions.Global.SliderBars) do
+        local slider = self["Slider"..Key]
+        slider:SetValue(BBConfig[Value.SavedVar])
+
+        if (Value.DependsOn ~= nil and not BBConfig[Value.DependsOn]) then
+            slider:Disable()
+            slider.Text:SetFontObject("GameFontDisable")
+        else
+            slider:Enable()
+            slider.Text:SetFontObject("GameFontNormal")
+        end
+    end
+end
