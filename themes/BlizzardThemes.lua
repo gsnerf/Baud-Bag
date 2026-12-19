@@ -278,7 +278,7 @@ end
 
 --[[ ######################################### item button ######################################### ]]
 
----@type ThemeItemButton
+---@class ThemeItemButton
 local ThemeItemButton = {
     ShowBackground = false,
     BackgroundImage = nil

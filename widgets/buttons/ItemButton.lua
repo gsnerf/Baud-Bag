@@ -15,7 +15,9 @@ local Prototype = {
     ---@type Texture
     BorderFrame = nil,
     ---@type Texture|nil
-    QuestOverlay = nil
+    QuestOverlay = nil,
+    ---@type ThemeItemButton
+    ThemeConfig = nil
 }
 
 ---@param show boolean show custom rarity coloring?
@@ -267,19 +269,11 @@ function Prototype:UpdateItemOverlay(itemID)
     end
 end
 
----@param showBackground boolean
----@param backgroundImage string
-function Prototype:UpdateBackground(showBackground, backgroundImage)
-    if showBackground then
-        self.emptyBackgroundTexture = backgroundImage
-        if self.Background then
-            self.Background:Show()
-        end
-    else
-        if self.Background then
-            self.Background:Hide()
-        end
+function Prototype:GetItemButtonBackgroundTexture()
+    if (self.ThemeConfig and self.ThemeConfig.ShowBackground) then
+        return self.ThemeConfig.BackgroundImage
     end
+    return nil
 end
 
 function Prototype:UpdateNewAndBattlepayoverlays(isNewItem, isBattlePayItem)
@@ -385,10 +379,14 @@ function AddOnTable:CreateItemButton(subContainer, slotIndex, buttonTemplate)
     itemButton.Parent = subContainer
     itemButton.BorderFrame = itemButton:CreateTexture(itemButton.Name.."Border", "OVERLAY")
     itemButton.BorderFrame:Hide()
-    itemButton.emptyBackgroundTexture = nil
-    itemButton.emptyBackgroundAtlas = nil
     itemButton.ItemLevel = itemButton:CreateFontString(nil, "OVERLAY", "NumberFontNormalYellow")
     itemButton.ItemLevel:Hide()
+    -- kept for backwards compatibility
+    itemButton.emptyBackgroundTexture = nil
+    itemButton.emptyBackgroundAtlas = nil
+    if (itemButton.Background) then
+        itemButton.Background:Hide()
+    end
     
     itemButton.QuestOverlay = itemButton.IconQuestTexture
     if (itemButton.QuestOverlay == nil) then

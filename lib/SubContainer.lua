@@ -25,6 +25,8 @@ local Prototype = {
     BagButton = nil,
     ---@type Enum.BagSlotFlags
     FilterType = nil,
+    ---@type ThemeItemButton
+    ItemButtonTheme = nil,
     
     -- these values might be better of in an own object, we'll see
     Size = 0,
@@ -88,11 +90,14 @@ function Prototype:Rebuild()
 
     -- now update content
     -- todo: get and pass theme to method
+    local containerFrame = self.Frame:GetParent()
+    local themeId = BBConfig[self.BagSet.Id][containerFrame:GetID()].Theme
+    self.ItemButtonTheme = AddOnTable.Themes[themeId].ItemButton
     self:UpdateSlotContents()
 end
 
----@param itemButtonThemeConfig ThemeIconButton
-function Prototype:UpdateSlotContents(itemButtonThemeConfig)
+function Prototype:UpdateSlotContents()
+    local itemButtonThemeConfig = self.ItemButtonTheme
     local showColor = BBConfig.RarityColor
     local rarityIntensity = BBConfig.RarityIntensity
     local setSupportsCache = self.BagSet.SupportsCache
@@ -118,14 +123,17 @@ function Prototype:UpdateSlotContents(itemButtonThemeConfig)
         end
         local itemObject = self.Items[slot]
         itemObject:SetRarityOptions(showColor, rarityIntensity)
+        
+        -- update theme config before updating the content, so that changes can be applied immediately        
+        if itemButtonThemeConfig then
+            itemObject.ThemeConfig = itemButtonThemeConfig
+        end
+
+
         if (useCache) then
             itemObject:UpdateContentFromCache(bagCache and bagCache[slot] or nil, finishItemButtonUpdateCallback)
         else
             itemObject:UpdateContentFromLiveData(finishItemButtonUpdateCallback)
-        end
-
-        if itemButtonThemeConfig then
-            itemObject:UpdateBackground(itemButtonThemeConfig.ShowBackground, itemButtonThemeConfig.BackgroundImage)
         end
 
         AddOnTable:ItemSlot_Updated(self.BagSet, self.Frame:GetParent():GetID(), self.ContainerId, slot, itemObject)
