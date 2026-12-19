@@ -102,6 +102,7 @@
 		</Scripts>
 	</Slider>
 
+	<Include file="options/GroupProfiles.xml" />
 	<Include file="options/GroupGlobal.xml" />
 	<Include file="options/GroupContainer.xml" />
 
@@ -123,9 +124,16 @@
 		</Layers>
 
 		<Frames>
-			<Frame parentKey="GroupGlobal" inherits="BaudBagOptionsGroupGlobalTemplate">
+			<Frame parentKey="GroupProfiles" inherits="BaudBagOptionsGroupProfilesTemplate">
 				<Anchors>
 					<Anchor point="TOPLEFT" relativeKey="$parent.Title" relativePoint="BOTTOMLEFT" y="-10" />
+					<Anchor point="RIGHT" x="-10" />
+				</Anchors>
+			</Frame>
+
+			<Frame parentKey="GroupGlobal" inherits="BaudBagOptionsGroupGlobalTemplate">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.GroupProfiles" relativePoint="BOTTOMLEFT" y="-10" />
 					<Anchor point="RIGHT" x="-10" />
 				</Anchors>
 			</Frame>

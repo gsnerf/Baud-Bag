@@ -42,6 +42,7 @@ function BaudBagOptionsMixin:Initialize(event, ...)
     self.Title:SetText("Baud Bag "..Localized.Options)
     self.Version:SetText("(v"..AddOnTable.BlizzAPI.GetAddOnMetadata("BaudBag","Version")..")")
     
+    self.GroupProfiles:Initialize()
     self.GroupGlobal:Initialize()
     self.GroupContainer:Initialize()
     self.GroupContainer.BagSet:Initialize()

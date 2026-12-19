@@ -68,6 +68,7 @@ AddOnTable["Localized"] = {
     MenuCatSpecific = "Container Specifics",
     MenuCatGeneral = "General",
     TooltipScanReagent = "Crafting Reagent",
+    OptionsGroupProfiles = "Profile Settings",
     OptionsGroupGlobal = "Basic Settings",
     OptionsGroupContainer = "Container Settings",
     UseMasque = "Enable Masque Support",
