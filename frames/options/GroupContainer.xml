@@ -72,79 +72,89 @@
 			<!-- THIS is where the bag icons are getting auto-generated on init! -->
 			<Frame parentKey="BagFrame">
 				<Anchors>
-					<Anchor point="TOP" y="-40" />
+					<Anchor point="TOP" y="-25" />
 					<Anchor point="LEFT" />
 					<Anchor point="RIGHT" />
 				</Anchors>
 				<Size y="80" />
 			</Frame>
 
-			<EditBox inherits="InputBoxTemplate" parentKey="NameInput" letters="40" autoFocus="false">
-				<Size x="200" y="16" />
+			<Frame parentKey="BagSettings">
 				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.BagFrame" relativePoint="BOTTOMLEFT" x="40" y="-20" />
+					<Anchor point="TOP" relativeKey="$parent.BagFrame" relativePoint="BOTTOM" />
+					<Anchor point="CENTER" />
 				</Anchors>
-				<Layers>
-					<Layer level="ARTWORK">
-						<FontString parentKey="Text" inherits="GameFontNormalSmall">
-							<Anchors>
-								<Anchor point="BOTTOMLEFT" relativeKey="$parent" relativePoint="TOPLEFT" x="-5" y="5" />
-							</Anchors>
-						</FontString>
-					</Layer>
-				</Layers>
-				<Scripts>
-					<OnEscapePressed>
-						self:ClearFocus();
-					</OnEscapePressed>
-					<OnTextChanged function="BaudBagOptionsNameEditBox_OnTextChanged" /> 
-				</Scripts>
-			</EditBox>
+				<Size x="475" y="140" />
+				<Frames>
+					<EditBox inherits="InputBoxTemplate" parentKey="NameInput" letters="40" autoFocus="false">
+						<Size x="200" y="16" />
+						<Anchors>
+							<!--Anchor point="TOPLEFT" relativeKey="$parent.BagFrame" relativePoint="BOTTOMLEFT" x="40" y="-15" /-->
+							<Anchor point="TOPLEFT" x="20" y="-15" />
+						</Anchors>
+						<Layers>
+							<Layer level="ARTWORK">
+								<FontString parentKey="Text" inherits="GameFontNormalSmall">
+									<Anchors>
+										<Anchor point="BOTTOMLEFT" relativeKey="$parent" relativePoint="TOPLEFT" x="-5" y="5" />
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnEscapePressed>
+								self:ClearFocus();
+							</OnEscapePressed>
+							<OnTextChanged function="BaudBagOptionsNameEditBox_OnTextChanged" /> 
+						</Scripts>
+					</EditBox>
 
-			<Frame parentKey="BackgroundSelection" inherits="BaudBagOptionsDropdownTemplate">
-				<Anchors>
-					<Anchor point="LEFT" relativeKey="$parent.NameInput" relativePoint="RIGHT" x="40" y="0" />
-				</Anchors>
+					<Frame parentKey="BackgroundSelection" inherits="BaudBagOptionsDropdownTemplate">
+						<Anchors>
+							<Anchor point="LEFT" relativeKey="$parent.NameInput" relativePoint="RIGHT" x="40" y="0" />
+						</Anchors>
+					</Frame>
+
+					<CheckButton name="$parentCheckButton1" parentKey="CheckButton1" inherits="BaudBagOptionsCheckButtonTemplate" id="1">
+						<Anchors>
+							<Anchor point="TOPLEFT" relativeKey="$parent.BackgroundSelection" relativePoint="BOTTOMLEFT" x="-5" y="-7" />
+						</Anchors>
+					</CheckButton>
+
+					<CheckButton name="$parentCheckButton2" parentKey="CheckButton2" inherits="BaudBagOptionsCheckButtonTemplate" id="2">
+						<Anchors>
+							<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton1" relativePoint="BOTTOMLEFT" x="0" y="8" />
+						</Anchors>
+					</CheckButton>
+
+					<CheckButton name="$parentCheckButton3" parentKey="CheckButton3" inherits="BaudBagOptionsCheckButtonTemplate" id="3">
+						<Anchors>
+							<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton2" relativePoint="BOTTOMLEFT" x="0" y="8" />
+						</Anchors>
+					</CheckButton>
+
+					<Slider parentKey="Slider1" minValue="2" maxValue="40" valueStep="1" inherits="BaudBagOptionsSliderTemplate" id="1">
+						<Anchors>
+							<Anchor point="TOPLEFT" relativeKey="$parent.NameInput" relativePoint="BOTTOMLEFT" x="-2" y="-22" />
+						</Anchors>
+					</Slider>
+					<Slider parentKey="Slider2" minValue="50" maxValue="200" valueStep="1" inherits="BaudBagOptionsSliderTemplate" id="2">
+						<Anchors>
+							<Anchor point="TOP" relativeKey="$parent.Slider1" relativePoint="BOTTOM" y="-15" />
+						</Anchors>
+					</Slider>
+
+					<Button parentKey="ResetPositionButton" inherits="UIPanelButtonTemplate" mixin="PositionResetMixin">
+						<Size x="175" y="22"/>
+						<Anchors>
+							<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton3" relativePoint="BOTTOMLEFT" x="3" y="0" />
+						</Anchors>
+						<Scripts>
+							<OnClick method="ResetPosition" />
+						</Scripts>
+					</Button>
+				</Frames>
 			</Frame>
-
-			<CheckButton name="$parentCheckButton1" parentKey="CheckButton1" inherits="BaudBagOptionsCheckButtonTemplate" id="1">
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.BackgroundSelection" relativePoint="BOTTOMLEFT" x="-5" y="-7" />
-				</Anchors>
-			</CheckButton>
-
-			<CheckButton name="$parentCheckButton2" parentKey="CheckButton2" inherits="BaudBagOptionsCheckButtonTemplate" id="2">
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton1" relativePoint="BOTTOMLEFT" x="0" y="8" />
-				</Anchors>
-			</CheckButton>
-
-			<CheckButton name="$parentCheckButton3" parentKey="CheckButton3" inherits="BaudBagOptionsCheckButtonTemplate" id="3">
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton2" relativePoint="BOTTOMLEFT" x="0" y="8" />
-				</Anchors>
-			</CheckButton>
-
-			<Slider parentKey="Slider1" minValue="2" maxValue="40" valueStep="1" inherits="BaudBagOptionsSliderTemplate" id="1">
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.NameInput" relativePoint="BOTTOMLEFT" x="-2" y="-22" />
-				</Anchors>
-			</Slider>
-			<Slider parentKey="Slider2" minValue="50" maxValue="200" valueStep="1" inherits="BaudBagOptionsSliderTemplate" id="2">
-				<Anchors>
-					<Anchor point="TOP" relativeKey="$parent.Slider1" relativePoint="BOTTOM" y="-15" />
-				</Anchors>
-			</Slider>
-
-			<Button parentKey="ResetPositionButton" inherits="UIPanelButtonTemplate" mixin="PositionResetMixin">
-				<Size x="175" y="22"/>
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.CheckButton3" relativePoint="BOTTOMLEFT" x="3" y="0" />
-				</Anchors>
-				<Scripts>
-					<OnClick method="ResetPosition" />
-				</Scripts>
-			</Button>
 		</Frames>
 	</Frame>
 

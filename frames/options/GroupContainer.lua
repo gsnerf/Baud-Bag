@@ -166,11 +166,11 @@ end
 --- * reates all the bag buttons that might be necessary for all of the bag sets
 function BaudBagOptionsBagSetMixin:Initialize()
     -- localized text fields and buttons
-    self.NameInput.Text:SetText(Localized.ContainerName)
-    self.ResetPositionButton.Text:SetText(Localized.OptionsResetContainerPosition)
-    self.ResetPositionButton.tooltipText = Localized.OptionsResetContainerPositionTooltip
-    self.ResetPositionButton.ResetPosition = containerPositionReset
-    self.BackgroundSelection:SetDefaultText(Localized.Background)
+    self.BagSettings.NameInput.Text:SetText(Localized.ContainerName)
+    self.BagSettings.ResetPositionButton.Text:SetText(Localized.OptionsResetContainerPosition)
+    self.BagSettings.ResetPositionButton.tooltipText = Localized.OptionsResetContainerPositionTooltip
+    self.BagSettings.ResetPositionButton.ResetPosition = containerPositionReset
+    self.BagSettings.BackgroundSelection:SetDefaultText(Localized.Background)
     
     -- localized checkbox labels
     self.EnabledCheck:UpdateText(Localized.Enabled, Localized.EnabledTooltip)
@@ -180,7 +180,7 @@ function BaudBagOptionsBagSetMixin:Initialize()
 
 
     for Key, Value in ipairs(AddOnTable.ConfigOptions.Container.CheckButtons) do
-        local checkButton = self["CheckButton"..Key]
+        local checkButton = self.BagSettings["CheckButton"..Key]
         checkButton:UpdateText(Value.Text, Value.TooltipText)
         checkButton.savedVar = Value.SavedVar
         checkButton.storeCheckboxValue = storeContainerCheckboxValue
@@ -188,7 +188,7 @@ function BaudBagOptionsBagSetMixin:Initialize()
 
     -- set slider bounds
     for Key, Value in ipairs(AddOnTable.ConfigOptions.Container.SliderBars) do
-        local slider = self["Slider"..Key]
+        local slider = self.BagSettings["Slider"..Key]
         slider.Low:SetText(Value.Low)
         slider.High:SetText(Value.High)
         slider.tooltipText = Value.TooltipText
@@ -205,7 +205,7 @@ function BaudBagOptionsBagSetMixin:Initialize()
         backgroundList[theme.Id] = theme.Name
     end
 
-    self.BackgroundSelection:Setup(backgroundList, BackgroundSelection_isSelected, ContainerBackgroundChanged)
+    self.BagSettings.BackgroundSelection:Setup(backgroundList, BackgroundSelection_isSelected, ContainerBackgroundChanged)
 end
 
 local function UpdateBagButtons(self)
@@ -219,6 +219,7 @@ local function UpdateBagButtons(self)
     --		check joined box and create container frames)
     BagSet:ForEachBag(
         function(Bag, Index)
+            ---@type Button
             Button	= _G[Prefix.."Bag"..Index]
             Check	= _G[Prefix.."JoinCheck"..Index]
 
@@ -228,6 +229,7 @@ local function UpdateBagButtons(self)
                 AddOnTable.Functions.DebugMessage("Options", "[UpdateBagButtons] first bag of the set, position it at a reasonable place")
                 -- only the first bag needs its position set, since the others are anchored to it
                 Button:SetPoint("LEFT", self.BagFrame, "CENTER", ((Bags / 2) * -44), 0)
+                Button:SetPoint("BOTTOM", self.BagFrame, "BOTTOM", 0, 10)
             elseif (not BagSet.Type.CanContainerBeJoined(Bag)) then
                 AddOnTable.Functions.DebugMessage("Options", "[UpdateBagButtons] bag cannot be joined with others, disabling the check button")
                 -- some containers, like the reagent bank and the reagent bag might not be joined with anything else
@@ -325,25 +327,25 @@ function BaudBagOptionsBagSetMixin:UpdateContent()
     UpdateBagButtons(self)
 
     -- load container name into the textbox
-    local nameInput = self.NameInput
+    local nameInput = self.BagSettings.NameInput
     nameInput:SetText(BBConfig[SelectedBags][SelectedContainer].Name or "test")
     nameInput:SetCursorPosition(0)
 
     -- load slider values
     for Key, Value in ipairs(AddOnTable.ConfigOptions.Container.SliderBars) do
-        local Slider = self["Slider"..Key]
+        local Slider = self.BagSettings["Slider"..Key]
         Slider:SetValue(BBConfig[SelectedBags][SelectedContainer][Value.SavedVar])
     end
 
     -- load checkbox values
     for Key, Value in ipairs(AddOnTable.ConfigOptions.Container.CheckButtons) do
-        local Button = self["CheckButton"..Key]
+        local Button = self.BagSettings["CheckButton"..Key]
         Button:SetChecked(BBConfig[SelectedBags][SelectedContainer][Value.SavedVar])
     end
 
     -- load checkbox enabled
     for Key, Value in ipairs(AddOnTable.ConfigOptions.Container.CheckButtons) do
-        local Button = self["CheckButton"..Key]
+        local Button = self.BagSettings["CheckButton"..Key]
         if (Value.DependsOn ~= nil and not BBConfig[SelectedBags][SelectedContainer][Value.DependsOn]) then
             Button:Disable()
         else
@@ -352,7 +354,7 @@ function BaudBagOptionsBagSetMixin:UpdateContent()
     end
 
     local selectedBackground = BBConfig[SelectedBags][SelectedContainer].Background
-    self.BackgroundSelection:UpdateSelection(selectedBackground)
+    self.BagSettings.BackgroundSelection:UpdateSelection(selectedBackground)
 end
 
 function BaudBagOptionsBagSetMixin:ChangeBagSet(bagSetId)
@@ -380,6 +382,7 @@ end
 
 -- [[ ################## Name TextBox functions ################## ]]
 function BaudBagOptionsNameEditBox_OnTextChanged(self, wasUserInput)
+    -- TODO: fix reference to Updating in Options.lua
     if Updating or not wasUserInput then
         return
     end
