@@ -29,7 +29,6 @@ BBConfig = {}
 ---@field UseMasque boolean whether to integrate with the Masque skinning addon or not
 ---@field RarityColor boolean whether to show a rarity border around items
 ---@field ShowItemLevel boolean whether to show an item level on top of an item or not
----@field EnableFadeAnimation boolean whether to show a fading animation when opening/closing a container or not
 ---@field RarityIntensity number the intensity of the rarity border to use
 ---@field [integer] BagSetConfig the configuration of bag set with ID == value
 
@@ -184,6 +183,13 @@ function ConvertOldConfig()
             end
         end
     end
+
+    -- remove outdated fading animation config
+    -- TODO: enable in 1-2 versions
+    --[[if (BBConfig["EnableFadeAnimation"]) then
+        BBConfig["EnableFadeAnimation"] = nil
+    end]]
+    
 end
 
 function ReloadConfigDependant()

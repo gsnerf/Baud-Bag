@@ -4,9 +4,6 @@ local AddOnName = select(1, ...)
 local Localized = AddOnTable.Localized
 local _
 
--- -> possibly move this to default config?
-local FadeTime = 0.2
-
 ---@class Container
 local Prototype = {
     Id = nil,
@@ -271,15 +268,6 @@ end
 function BaudBagContainerMixin:OnShow(event, ...)
     AddOnTable.Functions.DebugMessage("BagOpening", "BaudBagContainer_OnShow was called", self:GetName())
 	
-    if BBConfig.EnableFadeAnimation then
-        -- check if the container was open before and closing now
-        if self.FadeStart then
-            return
-        end
-        
-        -- container seems to not be visible, open and update
-        self.FadeStart = GetTime()
-    end
     PlaySound(SOUNDKIT.IG_BACKPACK_OPEN)
     local bagSet = AddOnTable.Sets[self.BagSet]
     ---@type Container
@@ -311,45 +299,11 @@ function BaudBagContainerMixin:OnUpdate(event, ...)
     if (self.UpdateSlots) then
         AddOnTable.Sets[self.BagSet]:UpdateSlotInfo()
     end
-
-    if (AddOnTable.Config.EnableFadeAnimation and self.FadeStart) then
-        local Alpha = (GetTime() - self.FadeStart) / FadeTime
-        if not BBConfig.EnableFadeAnimation then
-            -- immediate show/hide without animation
-            Alpha = 1.1
-        end
-        if self.Closing then
-            Alpha = 1 - Alpha
-            if (Alpha < 0) then
-                self.FadeStart = nil
-                self:Hide()
-                self.Closing = nil
-                return
-            end
-        elseif (Alpha > 1) then
-            self:SetAlpha(1)
-            self.FadeStart = nil
-            return
-        end
-        self:SetAlpha(Alpha)
-    end
 end
 
 function BaudBagContainerMixin:OnHide(event, ...)
     AddOnTable.Functions.DebugMessage("BagOpening", "BaudBagContainer_OnHide was called", self:GetName())
-    if (AddOnTable.Config.EnableFadeAnimation) then
-        -- correctly handle if this is called while the container is still fading out
-        if self.Closing then
-            if self.FadeStart then
-                self:Show()
-            end
-            return
-        end
 
-        -- set vars for fading out ans start process
-        self.FadeStart = GetTime()
-        self.Closing = true
-    end
     PlaySound(SOUNDKIT.IG_BACKPACK_CLOSE)
     self.AutoOpened = false
     
@@ -362,9 +316,6 @@ function BaudBagContainerMixin:OnHide(event, ...)
         AddOnTable.Sets[self.BagSet].Type.CustomCloseAllFunction()
     end
     
-    if (AddOnTable.Config.EnableFadeAnimation) then
-        self:Show()
-    end
     AddOnTable.Sets[self.BagSet].Containers[self:GetID()].Menu:Hide()
 end
 
