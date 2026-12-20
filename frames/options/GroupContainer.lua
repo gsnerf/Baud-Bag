@@ -179,7 +179,7 @@ function BaudBagOptionsBagSetMixin:Initialize()
     self.CloseAllCheck.storeCheckboxValue = storeBagSetCheckboxValue
 
 
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Container.CheckButtons) do
+    for Key, Value in ipairs(AddOnTable.Config.Options.Container.CheckButtons) do
         local checkButton = self.BagSettings["CheckButton"..Key]
         checkButton:UpdateText(Value.Text, Value.TooltipText)
         checkButton.savedVar = Value.SavedVar
@@ -187,7 +187,7 @@ function BaudBagOptionsBagSetMixin:Initialize()
     end
 
     -- set slider bounds
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Container.SliderBars) do
+    for Key, Value in ipairs(AddOnTable.Config.Options.Container.SliderBars) do
         local slider = self.BagSettings["Slider"..Key]
         slider.Low:SetText(Value.Low)
         slider.High:SetText(Value.High)
@@ -332,19 +332,19 @@ function BaudBagOptionsBagSetMixin:UpdateContent()
     nameInput:SetCursorPosition(0)
 
     -- load slider values
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Container.SliderBars) do
+    for Key, Value in ipairs(AddOnTable.Config.Options.Container.SliderBars) do
         local Slider = self.BagSettings["Slider"..Key]
         Slider:SetValue(AddOnTable.Config.Current[SelectedBags][SelectedContainer][Value.SavedVar])
     end
 
     -- load checkbox values
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Container.CheckButtons) do
+    for Key, Value in ipairs(AddOnTable.Config.Options.Container.CheckButtons) do
         local Button = self.BagSettings["CheckButton"..Key]
         Button:SetChecked(AddOnTable.Config.Current[SelectedBags][SelectedContainer][Value.SavedVar])
     end
 
     -- load checkbox enabled
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Container.CheckButtons) do
+    for Key, Value in ipairs(AddOnTable.Config.Options.Container.CheckButtons) do
         local Button = self.BagSettings["CheckButton"..Key]
         if (Value.DependsOn ~= nil and not AddOnTable.Config.Current[SelectedBags][SelectedContainer][Value.DependsOn]) then
             Button:Disable()

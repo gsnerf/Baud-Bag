@@ -69,10 +69,10 @@ function ConfigSystem:RestoreConfigToObject(configObject)
     configObject = checkValue(configObject, "table", {}, "- basic config object damaged or missing, creating now")
 
     -- global options first
-    for _, buttonConfig in ipairs(AddOnTable.ConfigOptions.Global.CheckButtons) do
+    for _, buttonConfig in ipairs(AddOnTable.Config.Options.Global.CheckButtons) do
         configObject[buttonConfig.SavedVar] = checkValue(configObject[buttonConfig.SavedVar], "boolean", buttonConfig.Default, "- Global CheckBox["..buttonConfig.SavedVar.."] data damaged or missing, creating now")
     end
-    for _, sliderConfig in ipairs(AddOnTable.ConfigOptions.Global.SliderBars) do
+    for _, sliderConfig in ipairs(AddOnTable.Config.Options.Global.SliderBars) do
         configObject[sliderConfig.SavedVar] = checkValue(configObject[sliderConfig.SavedVar], "number", sliderConfig.Default, "- Global Slider["..sliderConfig.SavedVar.."] data damaged or missing, creating now")
     end
 
@@ -114,11 +114,11 @@ function ConfigSystem:RestoreConfigToObject(configObject)
                     configObject[bagSetID][containerID].Theme = bagSetType.DefaultConfig.Theme
                 end
 
-                for _, sliderConfig in ipairs(AddOnTable.ConfigOptions.Container.SliderBars) do
+                for _, sliderConfig in ipairs(AddOnTable.Config.Options.Container.SliderBars) do
                     configObject[bagSetID][containerID][sliderConfig.SavedVar] = checkValue(configObject[bagSetID][containerID][sliderConfig.SavedVar], "number", bagSetType.DefaultConfig[sliderConfig.SavedVar], "- BagSet["..bagSetID.."], Bag["..bagID.."], Container["..containerID.."] Slider["..sliderConfig.SavedVar.."] data damaged or missing, creating now")
                 end
 
-                for _, buttonConfig in ipairs(AddOnTable.ConfigOptions.Container.CheckButtons) do
+                for _, buttonConfig in ipairs(AddOnTable.Config.Options.Container.CheckButtons) do
                     configObject[bagSetID][containerID][buttonConfig.SavedVar] = checkValue(configObject[bagSetID][containerID][buttonConfig.SavedVar], "boolean", buttonConfig.Default, "- BagSet["..bagSetID.."], Bag["..bagID.."], Container["..containerID.."] CheckBox["..buttonConfig.SavedVar.."] data damaged or missing, creating now")
                 end
             end

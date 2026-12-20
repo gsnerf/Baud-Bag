@@ -52,7 +52,7 @@ function BaudBagOptionsGroupGlobalMixin:Initialize()
     self.ResetPositionsButton.ResetPosition = globalPositionReset
 
     -- localized global checkbox labels
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Global.CheckButtons) do
+    for Key, Value in ipairs(AddOnTable.Config.Options.Global.CheckButtons) do
         local checkButton = self["CheckButton"..Key]
         checkButton:UpdateText(Value.Text, Value.TooltipText)
         checkButton.savedVar = Value.SavedVar
@@ -63,7 +63,7 @@ function BaudBagOptionsGroupGlobalMixin:Initialize()
             checkButton:SetText(Value.Text.." ("..Value.UnavailableText..")")
         end
     end
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Global.SliderBars) do
+    for Key, Value in ipairs(AddOnTable.Config.Options.Global.SliderBars) do
         local slider = self["Slider"..Key]
         slider.Low:SetText(Value.Low)
         slider.High:SetText(Value.High)
@@ -76,11 +76,11 @@ function BaudBagOptionsGroupGlobalMixin:Initialize()
 end
 
 function BaudBagOptionsGroupGlobalMixin:UpdateContent()
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Global.CheckButtons) do
+    for Key, Value in ipairs(AddOnTable.Config.Options.Global.CheckButtons) do
         local Button = self["CheckButton"..Key]
         Button:SetChecked(AddOnTable.Config.Current[Value.SavedVar])
     end
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Global.SliderBars) do
+    for Key, Value in ipairs(AddOnTable.Config.Options.Global.SliderBars) do
         local slider = self["Slider"..Key]
         slider:SetValue(AddOnTable.Config.Current[Value.SavedVar])
 

@@ -30,7 +30,7 @@ local Localized = AddOnTable.Localized
 ---@class ConfigOptions
 ---@field Global ConfigOptionSection general configuration options that configure the addon in it's entirety
 ---@field Container ConfigOptionSection configuration options that control the behavior of single containers
-AddOnTable.ConfigOptions = {
+AddOnTable.Config.Options = {
     Global = {
         CheckButtons = {
             {Text=Localized.ShowNewItems,        SavedVar="ShowNewItems",        Default=true,  TooltipText=Localized.ShowNewItemsTooltip,        DependsOn=nil, CanBeSet=true,                      UnavailableText = "" },

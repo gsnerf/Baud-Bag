@@ -51,8 +51,8 @@ themes\BlizzardThemes.lua
 themes\SimpleThemes.lua
 frames\ContainerMenu.xml
 Events.lua
-config\ConfigOptions.lua
 config\Config.lua
+config\ConfigOptions.lua
 BaudBagCache.lua
 BaudBagToolTips.lua
 sets\backpack\BagButton.xml
