@@ -133,7 +133,7 @@ AddOnTable.ApplyOverrides = function()
     EventRegistry:RegisterCallback("ContainerFrame.OpenAllBags", OpenAllBags)
     EventRegistry:RegisterCallback("ContainerFrame.CloseAllBags", CloseAllBags)
 
-    if (GetExpansionLevel() < 9) then
+    if (GetExpansionLevel() < 9 and WOW_PROJECT_ID ~= WOW_PROJECT_CAMELOT) then
         hooksecurefunc("ToggleBackpack", handleBackpackClosing)
     end
 end
