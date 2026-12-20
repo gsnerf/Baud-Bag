@@ -33,7 +33,7 @@ function BaudBagOptionsMixin:Initialize(event, ...)
         local category = Settings.RegisterCanvasLayoutCategory(self, "Baud Bag")
         Settings.RegisterAddOnCategory(category)
         AddOnTable.Functions.DebugMessage("Options", "Using new settings system to register category", category)
-        AddOnTable.SettingsCategory = category
+        AddOnTable.Config.Category = category
     else
         InterfaceOptions_AddCategory(self)
     end
@@ -48,7 +48,7 @@ function BaudBagOptionsMixin:Initialize(event, ...)
 
     -- some slash command settings
     SlashCmdList[Prefix..'_SLASHCMD'] = function()
-        local category = AddOnTable.SettingsCategory
+        local category = AddOnTable.Config.Category
         if (category ~= nil) then
             -- retail options system
             AddOnTable.Functions.DebugMessage("Options", "Using new settings system to open category", category:GetID())
