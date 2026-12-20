@@ -128,7 +128,7 @@ local function bankFrameOpened()
     AddOnTable.Sets[BagSetType.Backpack.Id]:AutoOpen()
 
     -- if auto open is NOT enabled for the first container, ensure that it is being shown anyways!
-     if not BBConfig[BagSetType.Bank.Id][1].AutoOpen then
+     if not AddOnTable.Config.Current[BagSetType.Bank.Id][1].AutoOpen then
         bankBagSet.Containers[1].Frame:Show()
      end
 end
@@ -141,7 +141,7 @@ local function bankFrameClosed()
     AddOnTable.Sets[BagSetType.Backpack.Id]:AutoClose()
 
     -- if auto open is NOT enabled for the first container, ensure that it is still being closed.
-     if not BBConfig[BagSetType.Bank.Id][1].AutoOpen then
+     if not AddOnTable.Config.Current[BagSetType.Bank.Id][1].AutoOpen then
         AddOnTable.Sets[BagSetType.Bank.Id].Containers[1].Frame:Hide()
      end
 end
@@ -149,7 +149,7 @@ end
 --[[ this method ensures that the bank bags are either placed as childs under UIParent or BaudBag ]]
 local function updateBankParents()
     local newParent = UIParent
-    if BBConfig[BagSetType.Bank.Id].Enabled and (BagSetType.AccountBank == nil or BBConfig[BagSetType.AccountBank.Id].Enabled) then
+    if AddOnTable.Config.Current[BagSetType.Bank.Id].Enabled and (BagSetType.AccountBank == nil or AddOnTable.Config.Current[BagSetType.AccountBank.Id].Enabled) then
         newParent = BaudBag_OriginalBagsHideFrame
     end
 
@@ -157,7 +157,7 @@ local function updateBankParents()
 end
 
 hooksecurefunc(AddOnTable, "ConfigUpdated", function()
-    if BBConfig[BagSetType.Bank.Id].Enabled then
+    if AddOnTable.Config.Current[BagSetType.Bank.Id].Enabled then
         bankFrameOpenedOwner = EventRegistry:RegisterFrameEventAndCallback("BANKFRAME_OPENED", bankFrameOpened, nil)
         bankFrameClosedOwner = EventRegistry:RegisterFrameEventAndCallback("BANKFRAME_CLOSED", bankFrameClosed, nil)
     else
@@ -222,7 +222,7 @@ end
 
 
 function BaudBagFirstBankMixin:OnBankEvent(event, ...)
-    if not BBConfig[BagSetType.Bank.Id].Enabled then
+    if not AddOnTable.Config.Current[BagSetType.Bank.Id].Enabled then
         return
     end
 

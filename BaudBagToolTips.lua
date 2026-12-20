@@ -14,7 +14,7 @@ hooksecurefunc(GameTooltip, "SetInventoryItem", function (Data, Unit, InvID)
 
     if (InvID >= INV_ID_BAG_FIRST) and (InvID <= INV_ID_BAG_LAST) then
         AddOnTable.Functions.DebugMessage("Tooltip", "Showing tooltip for bags in overview...")
-        if BBConfig and (BBConfig[1].Enabled==false) then
+        if AddOnTable.Config.Current and (AddOnTable.Config.Current[1].Enabled==false) then
             return
         end
         AddOnTable.Functions.DebugMessage("Tooltip", "... success!")
@@ -25,7 +25,7 @@ end)
 
 -- this was supposed to show the backpack hover in something similar as the rest, but it just doesn't work (has no line for "soulbound" etc.)
 MainMenuBarBackpackButton:HookScript("OnEnter", function(...)
-    if BBConfig and (BBConfig[1].Enabled ~= false) then
+    if AddOnTable.Config.Current and (AddOnTable.Config.Current[1].Enabled ~= false) then
         BaudBagModifyBagTooltip(0)
     end
 end)
@@ -39,7 +39,7 @@ function BaudBagModifyBagTooltip(BagID)
     end
 
     local Container = _G[Prefix.."SubBag"..BagID]:GetParent()
-    Container = BBConfig[Container.BagSet][Container:GetID()].Name
+    Container = AddOnTable.Config.Current[Container.BagSet][Container:GetID()].Name
 
     if not Container or not strfind(Container, "%S") then
         AddOnTable.Functions.DebugMessage("Tooltip", "Returning pre-maturely 2")

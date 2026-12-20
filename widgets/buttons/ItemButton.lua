@@ -142,7 +142,7 @@ function Prototype:UpdateContentFromContainerItemInfo(containerItemInfo)
     SetItemButtonCount(self, containerItemInfo.stackCount)
     SetItemButtonDesaturated(self, containerItemInfo.isLocked)
     local itemLevelText = ""
-    if (containerItemInfo.hyperlink ~= nil and BBConfig.ShowItemLevel) then
+    if (containerItemInfo.hyperlink ~= nil and AddOnTable.Config.Current.ShowItemLevel) then
         local _, _, _, _, _, itemType, itemSubType, _, itemEquipLoc = AddOnTable.BlizzAPI.GetItemInfo(containerItemInfo.hyperlink)
         local effectiveItemLevel, _, _ = AddOnTable.BlizzAPI.GetDetailedItemLevelInfo(containerItemInfo.hyperlink)
         local isNonEquip = itemEquipLoc == "INVTYPE_NON_EQUIP" or itemEquipLoc == "INVTYPE_NON_EQUIP_IGNORE"
@@ -286,7 +286,7 @@ function Prototype:UpdateNewAndBattlepayoverlays(isNewItem, isBattlePayItem)
         return
     end
 
-    if (BBConfig.ShowNewItems and isNewItem) then
+    if (AddOnTable.Config.Current.ShowNewItems and isNewItem) then
 
         if (isBattlePayItem) then
             newItemTexture:Hide()

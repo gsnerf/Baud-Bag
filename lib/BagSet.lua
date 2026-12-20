@@ -70,8 +70,7 @@ function Prototype:RebuildContainers()
         originallyOpen[subContainer.ContainerId] = subContainer:IsOpen()
     end
 
-    --local bagSetConfig = AddOnTable.Config[self.Type.Id]
-    local bagSetConfig = BBConfig[self.Type.Id]
+    local bagSetConfig = AddOnTable.Config.Current[self.Type.Id]
     local containerNumber = 0
     local containerObject
     local isOpen = false
@@ -174,11 +173,11 @@ end
 function Prototype:AutoOpen()
     AddOnTable.Functions.DebugMessage("BagTrigger", "[BagSet:AutoOpen] auto opening", self.Type.Name)
     for index, container in ipairs(self.Containers) do
-        local autoOpenConfigured = BBConfig[self.Type.Id][index].AutoOpen
+        local autoOpenConfigured = AddOnTable.Config.Current[self.Type.Id][index].AutoOpen
         AddOnTable.Functions.DebugMessage("BagOpening", "[BagSet:AutoOpen] Considering container configured as (containerId, autoOpenConfigured)", index, autoOpenConfigured)
 
         if autoOpenConfigured then
-            if not BBConfig[self.Type.Id].Enabled then
+            if not AddOnTable.Config.Current[self.Type.Id].Enabled then
                 container.Frame.AutoOpened = true
                 return
             end
@@ -202,13 +201,13 @@ end
 function Prototype:AutoClose()
     AddOnTable.Functions.DebugMessage("BagTrigger", "[BagSet:AutoClose] auto closing ", self.Type.Name)
     for index, container in ipairs(self.Containers) do
-        local autoOpenConfigured = BBConfig[self.Type.Id][index].AutoOpen
-        local autoCloseConfigured = BBConfig[self.Type.Id][index].AutoClose
+        local autoOpenConfigured = AddOnTable.Config.Current[self.Type.Id][index].AutoOpen
+        local autoCloseConfigured = AddOnTable.Config.Current[self.Type.Id][index].AutoClose
         AddOnTable.Functions.DebugMessage("BagOpening", "[BagSet:AutoClose] Considering container configured as (containerId, autoOpenConfigured, autoCloseConfigured)", index, autoOpenConfigured, autoCloseConfigured)
 
         if autoOpenConfigured then
             if container.Frame.AutoOpened then
-                if not BBConfig[self.Type.Id].Enabled then
+                if not AddOnTable.Config.Current[self.Type.Id].Enabled then
                     container.Frame.AutoOpened = false
                     return
                 end

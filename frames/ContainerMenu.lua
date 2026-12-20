@@ -55,7 +55,7 @@ function BaudBagContainerMenuButtonMixin:JumpToOptions()
     local containerId = containerMenu.ContainerId
 
     BaudBagOptionsSelectContainer(bagSet, containerId)
-    local category = AddOnTable.SettingsCategory
+    local category = AddOnTable.Config.Category
     if (category ~= nil) then
         -- retail options system
         AddOnTable.Functions.DebugMessage("Options", "Using new settings system to open category", category:GetID())

@@ -29,7 +29,7 @@ function Prototype:SetName(name)
 end
 
 function Prototype:UpdateName()
-    local containerConfig = BBConfig[self.Frame.BagSet][self.Id]
+    local containerConfig = AddOnTable.Config.Current[self.Frame.BagSet][self.Id]
     local targetName = containerConfig.Name or ""
     local targetColor = NORMAL_FONT_COLOR
 
@@ -49,7 +49,7 @@ function Prototype:SaveCoordsToConfig()
     local x, y = self.Frame:GetCenter()
     x = x * scale
     y = y * scale
-    BBConfig[self.Frame.BagSet][self.Id].Coords = {x, y}
+    AddOnTable.Config.Current[self.Frame.BagSet][self.Id].Coords = {x, y}
 end
 
 function Prototype:UpdateFromConfig()
@@ -59,7 +59,7 @@ function Prototype:UpdateFromConfig()
     end
     AddOnTable.Functions.DebugMessage("Container", "Updating container from config (name)", self.Name)
 
-    local containerConfig = BBConfig[self.Frame.BagSet][self.Id]
+    local containerConfig = AddOnTable.Config.Current[self.Frame.BagSet][self.Id]
 
     if not containerConfig.Coords then
         self:SaveCoordsToConfig()
@@ -91,7 +91,7 @@ function Prototype:Update()
     -- initialize bag update
     self.Frame.Refresh   = false
     self:UpdateName()
-    local contCfg         = BBConfig[self.Frame.BagSet][self.Id]
+    local contCfg         = AddOnTable.Config.Current[self.Frame.BagSet][self.Id]
     local theme           = AddOnTable.Themes[contCfg.Theme]
     local numberOfColumns = contCfg.Columns
 
@@ -125,7 +125,7 @@ function Prototype:Update()
 end
 
 function Prototype:UpdateSubContainers(col, row)
-    local contCfg       = BBConfig[self.Frame.BagSet][self.Id]
+    local contCfg       = AddOnTable.Config.Current[self.Frame.BagSet][self.Id]
     local background    = contCfg.Theme
     local maxCols       = contCfg.Columns
     local slotLevel     = self.Frame:GetFrameLevel() + 1
@@ -155,8 +155,9 @@ function Prototype:UpdateSubContainers(col, row)
 end
 
 function Prototype:UpdateBackground()
-    local backgroundId = BBConfig[self.Frame.BagSet][self.Id].Background
-    local themeId = BBConfig[self.Frame.BagSet][self.Id].Theme
+    local config = AddOnTable.Config.Current[self.Frame.BagSet][self.Id]
+    local backgroundId = config.Background
+    local themeId = config.Theme
     local backdrop = self.Frame.Backdrop
     backdrop:SetFrameLevel(self.Frame:GetFrameLevel())
     -- This shifts the name of the first bag frame over to make room for the extra button (bags button)
@@ -190,7 +191,7 @@ function Prototype:UpdateFreeSlotsOverview(free, overall)
     end
 
     self.Frame.UpdateSlots = nil
-    local columns = BBConfig[self.Frame.BagSet][self.Id].Columns
+    local columns = AddOnTable.Config.Current[self.Frame.BagSet][self.Id].Columns
     self.Frame.FreeSlots:SetText(free.."/"..overall..(columns >= 4 and AddOnTable.Localized.Free or ""))
 end
 
@@ -283,7 +284,7 @@ function BaudBagContainerMixin:OnShow(event, ...)
 
     if (self.BagsFrame ~= nil) then
         AddOnTable.Sets[self.BagSet]:UpdateSlotInfo()
-        self.BagsFrame:SetShown(BBConfig[self.BagSet].ShowBags ~= false)
+        self.BagsFrame:SetShown(AddOnTable.Config.Current[self.BagSet].ShowBags ~= false)
     end
 end
 
@@ -311,7 +312,7 @@ function BaudBagContainerMixin:OnHide(event, ...)
     containerObject:UpdateBagHighlight()
     
     -- handle "close all" case
-    if (self:GetID() == 1) and (BBConfig[self.BagSet].Enabled) and (BBConfig[self.BagSet].CloseAll) then
+    if (self:GetID() == 1) and (AddOnTable.Config.Current[self.BagSet].Enabled) and (AddOnTable.Config.Current[self.BagSet].CloseAll) then
         AddOnTable.Sets[self.BagSet]:Close()
         AddOnTable.Sets[self.BagSet].Type.CustomCloseAllFunction()
     end
@@ -320,7 +321,7 @@ function BaudBagContainerMixin:OnHide(event, ...)
 end
 
 function BaudBagContainerMixin:OnDragStart(event, ...)
-    if not BBConfig[self.BagSet][self:GetID()].Locked then
+    if not AddOnTable.Config.Current[self.BagSet][self:GetID()].Locked then
         self:StartMoving()
     end
 end
@@ -335,9 +336,9 @@ BaudBagSearchButtonMixin = {}
 
 function BaudBagSearchButtonMixin:OnClick(event, ...)
     -- get references to all needed frames and data
-    local container		= self:GetParent()
-    local scale			= BBConfig[container.BagSet][container:GetID()].Scale / 100
-    local theme	= BBConfig[container.BagSet][container:GetID()].Theme
+    local container	    = self:GetParent()
+    local scale	        = AddOnTable.Config.Current[container.BagSet][container:GetID()].Scale / 100
+    local theme	        = AddOnTable.Config.Current[container.BagSet][container:GetID()].Theme
     
     BaudBagSearchFrame_ShowFrame(container, scale, theme)
 end
@@ -354,8 +355,9 @@ function BaudBagBagsButtonMixin:OnClick(event, ...)
     local bagSetId = self:GetParent().BagSet
     local bagsFrame = self:GetParent().BagsFrame
     if (bagsFrame ~= nil) then
-        BBConfig[bagSetId].ShowBags = (BBConfig[bagSetId].ShowBags==false)
-        local isShown = (BBConfig[bagSetId].ShowBags ~= false)
+        local config = AddOnTable.Config.Current[bagSetId]
+        config.ShowBags = (config.ShowBags==false)
+        local isShown = (config.ShowBags ~= false)
         self:SetChecked(isShown)
         if (isShown) then
             bagsFrame:Show()

@@ -31,12 +31,12 @@ local MaxBags   = math.max(
 local function storeBagSetCheckboxValue(savedVar, value)
     AddOnTable.Functions.DebugMessage("Options", "Update bag set variable: "..savedVar)
     
-    BBConfig[SelectedBags][savedVar] = value
+    AddOnTable.Config.Current[SelectedBags][savedVar] = value
 
     if (savedVar == "Enabled") then
         local linkedSetType = AddOnTable.Sets[SelectedBags].Type.LinkedSet()
         if (linkedSetType) then
-            BBConfig[linkedSetType.Id][savedVar] = value
+            AddOnTable.Config.Current[linkedSetType.Id][savedVar] = value
         end
         if (not value) then
             AddOnTable.Sets[SelectedBags]:Close()
@@ -53,8 +53,8 @@ end
 local function storeContainerSliderValue(savedVar, value)
     AddOnTable.Functions.DebugMessage("Options", "Updating value of container slider for "..savedVar.." to "..value)
 
-    -- save BBConfig entry
-    BBConfig[SelectedBags][SelectedContainer][savedVar] = value
+    -- save updated value
+    AddOnTable.Config.Current[SelectedBags][SelectedContainer][savedVar] = value
 
     -- cause the appropriate update  -- TODO: move to BaudBagBBConfig save?
     if (savedVar == "Scale") then
@@ -69,7 +69,7 @@ end
 ---@param value boolean the new value to store
 local function storeContainerCheckboxValue(savedVar, value)
     AddOnTable.Functions.DebugMessage("Options", "Update container variable: "..savedVar)
-    BBConfig[SelectedBags][SelectedContainer][savedVar] = value
+    AddOnTable.Config.Current[SelectedBags][SelectedContainer][savedVar] = value
 
     -- make sure options who need it (visible things) update the affected container
     if (savedVar == "BlankTop") or (savedVar == "RarityColor") then -- or (savedVar == "RarityColorAltern") then
@@ -81,17 +81,17 @@ end
 ---@param savedVar number the ID of the bag to update
 ---@param value boolean the new value to store
 local function storeBagJoinCheckboxValue(savedVar, value)
-    BBConfig[SelectedBags].Joined[savedVar] = value
+    AddOnTable.Config.Current[SelectedBags].Joined[savedVar] = value
     local ContNum = 2
     for Bag = 2,(savedVar-1) do
-        if (BBConfig[SelectedBags].Joined[Bag] == false) then
+        if (AddOnTable.Config.Current[SelectedBags].Joined[Bag] == false) then
             ContNum = ContNum + 1
         end
     end
     if value then
-        tremove(BBConfig[SelectedBags], ContNum)
+        tremove(AddOnTable.Config.Current[SelectedBags], ContNum)
     else
-        tinsert(BBConfig[SelectedBags], ContNum, AddOnTable.Functions.CopyTable(BBConfig[SelectedBags][ContNum-1]))
+        tinsert(AddOnTable.Config.Current[SelectedBags], ContNum, AddOnTable.Functions.CopyTable(AddOnTable.Config.Current[SelectedBags][ContNum-1]))
     end
     AddOnTable.Sets[SelectedBags]:ReloadConfig()
 end
@@ -144,14 +144,14 @@ end
 local function ContainerBackgroundChanged(newThemeId)
     AddOnTable.Functions.DebugMessage("Options", "container theme was changed", newThemeId)
 
-    BBConfig[SelectedBags][SelectedContainer].Theme = newThemeId
+    AddOnTable.Config.Current[SelectedBags][SelectedContainer].Theme = newThemeId
     local container = AddOnTable.Sets[SelectedBags].Containers[SelectedContainer]
     container:Rebuild()
     container:Update()
 end
 
 local function BackgroundSelection_isSelected(themeId)
-    return themeId == BBConfig[SelectedBags][SelectedContainer].Theme
+    return themeId == AddOnTable.Config.Current[SelectedBags][SelectedContainer].Theme
 end
 
 local function containerPositionReset(self)
@@ -179,7 +179,7 @@ function BaudBagOptionsBagSetMixin:Initialize()
     self.CloseAllCheck.storeCheckboxValue = storeBagSetCheckboxValue
 
 
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Container.CheckButtons) do
+    for Key, Value in ipairs(AddOnTable.Config.Options.Container.CheckButtons) do
         local checkButton = self.BagSettings["CheckButton"..Key]
         checkButton:UpdateText(Value.Text, Value.TooltipText)
         checkButton.savedVar = Value.SavedVar
@@ -187,7 +187,7 @@ function BaudBagOptionsBagSetMixin:Initialize()
     end
 
     -- set slider bounds
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Container.SliderBars) do
+    for Key, Value in ipairs(AddOnTable.Config.Options.Container.SliderBars) do
         local slider = self.BagSettings["Slider"..Key]
         slider.Low:SetText(Value.Low)
         slider.High:SetText(Value.High)
@@ -247,7 +247,7 @@ local function UpdateBagButtons(self)
                     Check:Disable()
                 else
                     AddOnTable.Functions.DebugMessage("Options", "[UpdateBagButtons] regular bag")
-                    Check:SetChecked(BBConfig[SelectedBags].Joined[Index]~=false)
+                    Check:SetChecked(AddOnTable.Config.Current[SelectedBags].Joined[Index]~=false)
                     Check:Enable()
                 end
 
@@ -312,8 +312,8 @@ end
 
 function BaudBagOptionsBagSetMixin:UpdateContent()
     -- update global checkboxes
-    self.EnabledCheck:SetChecked(BBConfig[SelectedBags].Enabled~=false)
-    self.CloseAllCheck:SetChecked(BBConfig[SelectedBags].CloseAll~=false)
+    self.EnabledCheck:SetChecked(AddOnTable.Config.Current[SelectedBags].Enabled~=false)
+    self.CloseAllCheck:SetChecked(AddOnTable.Config.Current[SelectedBags].CloseAll~=false)
 
     local linkedSetType = AddOnTable.Sets[SelectedBags].Type.LinkedSet()
     if (linkedSetType) then
@@ -328,32 +328,32 @@ function BaudBagOptionsBagSetMixin:UpdateContent()
 
     -- load container name into the textbox
     local nameInput = self.BagSettings.NameInput
-    nameInput:SetText(BBConfig[SelectedBags][SelectedContainer].Name or "test")
+    nameInput:SetText(AddOnTable.Config.Current[SelectedBags][SelectedContainer].Name or "test")
     nameInput:SetCursorPosition(0)
 
     -- load slider values
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Container.SliderBars) do
+    for Key, Value in ipairs(AddOnTable.Config.Options.Container.SliderBars) do
         local Slider = self.BagSettings["Slider"..Key]
-        Slider:SetValue(BBConfig[SelectedBags][SelectedContainer][Value.SavedVar])
+        Slider:SetValue(AddOnTable.Config.Current[SelectedBags][SelectedContainer][Value.SavedVar])
     end
 
     -- load checkbox values
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Container.CheckButtons) do
+    for Key, Value in ipairs(AddOnTable.Config.Options.Container.CheckButtons) do
         local Button = self.BagSettings["CheckButton"..Key]
-        Button:SetChecked(BBConfig[SelectedBags][SelectedContainer][Value.SavedVar])
+        Button:SetChecked(AddOnTable.Config.Current[SelectedBags][SelectedContainer][Value.SavedVar])
     end
 
     -- load checkbox enabled
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Container.CheckButtons) do
+    for Key, Value in ipairs(AddOnTable.Config.Options.Container.CheckButtons) do
         local Button = self.BagSettings["CheckButton"..Key]
-        if (Value.DependsOn ~= nil and not BBConfig[SelectedBags][SelectedContainer][Value.DependsOn]) then
+        if (Value.DependsOn ~= nil and not AddOnTable.Config.Current[SelectedBags][SelectedContainer][Value.DependsOn]) then
             Button:Disable()
         else
             Button:Enable()
         end
     end
 
-    local selectedBackground = BBConfig[SelectedBags][SelectedContainer].Background
+    local selectedBackground = AddOnTable.Config.Current[SelectedBags][SelectedContainer].Background
     self.BagSettings.BackgroundSelection:UpdateSelection(selectedBackground)
 end
 
@@ -387,7 +387,7 @@ function BaudBagOptionsNameEditBox_OnTextChanged(self, wasUserInput)
         return
     end
 
-    BBConfig[SelectedBags][SelectedContainer].Name =self:GetText()
+    AddOnTable.Config.Current[SelectedBags][SelectedContainer].Name =self:GetText()
     AddOnTable.Sets[SelectedBags].Containers[SelectedContainer]:UpdateName() -- TODO: move to BaudBagBBConfig save?
 end
 
