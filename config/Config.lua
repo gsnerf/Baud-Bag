@@ -4,8 +4,6 @@ local _
 
 -- some locally needed variables
 local Localized	= AddOnTable.Localized
-BBConfig = {}
--- TODO: somehow changes of BBConfig are not getting stored in AddOnTable.Config, propably something to do with resetting BBConfig at later points...
 
 ---@class ContainerConfig
 ---@field Columns integer the number of columns to render in a container
@@ -20,7 +18,7 @@ BBConfig = {}
 ---@field Enabled boolean whether to cover this bag set with baud bag or leave it to stock UI
 ---@field CloseAll boolean whether to close all containers when the first one in the set has been closed
 ---@field Joined table<integer,boolean?> for each container defines if it is joined with the previous one or not, if the value is nil it cannot be joined!
----@field ShowBags boolean 
+---@field ShowBags boolean wheter to show the bag window of this container or not (only applies to first container of a set)
 ---@field [integer] ContainerConfig the configuration for the container with ID == value
 
 ---@class Config
@@ -32,7 +30,20 @@ BBConfig = {}
 ---@field RarityIntensity number the intensity of the rarity border to use
 ---@field [integer] BagSetConfig the configuration of bag set with ID == value
 
-AddOnTable.Config = BBConfig
+---@class SettingsCategory type marker to represent the category returned when registering the options frame with the settings system
+
+
+---@class ConfigSystem
+local ConfigSystem = {
+    ---@type Config
+    Current = nil,
+    ---@type ConfigOptions
+    Options = nil,
+    ---@type SettingsCategory
+    Category = nil,
+}
+
+AddOnTable.Config = ConfigSystem
 
 --- helper method to minify the code, checks the given variable and possibly returns a default value
 ---@param toCheck table|boolean|number|string a variable to check
@@ -51,7 +62,10 @@ local function checkValue(toCheck, compareWith, default, log)
     return toCheck;
 end
 
-function RestoreConfigToObject(configObject)
+---@param configObject Config?
+---@return Config
+function ConfigSystem:RestoreConfigToObject(configObject)
+    ---@type Config
     configObject = checkValue(configObject, "table", {}, "- basic config object damaged or missing, creating now")
 
     -- global options first
@@ -114,18 +128,6 @@ function RestoreConfigToObject(configObject)
     return configObject
 end
 
-function BaudBagRestoreCfg()
-    AddOnTable.Functions.DebugMessage("Config", "Restoring BBConfig structure:");
-	
-    -- cofig base
-    BaudBag_Cfg = RestoreConfigToObject(BaudBag_Cfg)
-    BBConfig = BaudBag_Cfg
-    AddOnTable.Config = BBConfig
-
-    ConvertOldConfig()
-    AddOnTable:Configuration_Loaded()
-end
-
 local function ConvertBackgroundToTheme(backgroundId)
     if backgroundId == 1 then
         return "BlizzInventoryClassic"
@@ -144,8 +146,9 @@ local function ConvertBackgroundToTheme(backgroundId)
     return nil
 end
 
-function ConvertOldConfig()
+local function ConvertOldConfig(configToConvert)
     -- take over old sell junk data
+    local BBConfig = configToConvert
     if (type(BBConfig[1]) == "table" and type(BBConfig[1].SellJunk) == "boolean") then
         AddOnTable.Functions.DebugMessage("Config", "- sell junk state is now global, converting old value from bag set 1");
         BBConfig.SellJunk = BBConfig[1].SellJunk;
@@ -190,6 +193,19 @@ function ConvertOldConfig()
         BBConfig["EnableFadeAnimation"] = nil
     end]]
     
+end
+
+function ConfigSystem:Restore()
+    AddOnTable.Functions.DebugMessage("Config", "Restoring config structure:");
+	
+    -- ensure saved variable follows current structure
+    ---@type Config
+    BaudBag_Cfg = self:RestoreConfigToObject(BaudBag_Cfg)
+    self.Current = BaudBag_Cfg
+
+    -- now ensure, that old settings are correctly migrated to the new ones
+    ConvertOldConfig(self.Current)
+    AddOnTable:Configuration_Loaded()
 end
 
 function ReloadConfigDependant()

@@ -132,7 +132,7 @@ function PositionResetMixin:ResetContainerPosition(bagSet, containerId, containe
     container.Frame:ClearAllPoints()
     container.Frame:SetPoint("CENTER", UIParent)
     local x, y = container.Frame:GetCenter()
-    BBConfig[bagSet][containerId].Coords = {x, y}
+    AddOnTable.Config.Current[bagSet][containerId].Coords = {x, y}
 end
 
 function PositionResetMixin:ResetPosition()

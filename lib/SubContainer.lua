@@ -91,15 +91,15 @@ function Prototype:Rebuild()
     -- now update content
     -- todo: get and pass theme to method
     local containerFrame = self.Frame:GetParent()
-    local themeId = BBConfig[self.BagSet.Id][containerFrame:GetID()].Theme
+    local themeId = AddOnTable.Config.Current[self.BagSet.Id][containerFrame:GetID()].Theme
     self.ItemButtonTheme = AddOnTable.Themes[themeId].ItemButton
     self:UpdateSlotContents()
 end
 
 function Prototype:UpdateSlotContents()
     local itemButtonThemeConfig = self.ItemButtonTheme
-    local showColor = BBConfig.RarityColor
-    local rarityIntensity = BBConfig.RarityIntensity
+    local showColor = AddOnTable.Config.Current.RarityColor
+    local rarityIntensity = AddOnTable.Config.Current.RarityIntensity
     local setSupportsCache = self.BagSet.SupportsCache
     local bagCache = AddOnTable.Cache:GetBagCache(self.ContainerId)
     local useCache = self.BagSet.ShouldUseCache()

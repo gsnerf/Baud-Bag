@@ -16,7 +16,7 @@ local ThemeBackground = {}
 ---@param backdrop BackdropTemplate
 ---@param shiftName boolean
 function ThemeBackground:Update(containerFrame, backdrop, shiftName)
-    local containerConfig = BBConfig[containerFrame.BagSet][containerFrame:GetID()]
+    local containerConfig = AddOnTable.Config.Current[containerFrame.BagSet][containerFrame:GetID()]
 
     local cols = containerConfig.Columns
     if (containerFrame.Slots < cols) then

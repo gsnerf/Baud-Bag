@@ -143,7 +143,7 @@ local function accountBankFrameOpened()
     AddOnTable.Sets[BagSetType.Backpack.Id]:AutoOpen()
 
     -- if auto open is NOT enabled for the first container, ensure that it is being shown anyways!
-     if not BBConfig[BagSetType.AccountBank.Id][1].AutoOpen then
+     if not AddOnTable.Config.Current[BagSetType.AccountBank.Id][1].AutoOpen then
         bagSet.Containers[1].Frame:Show()
      end
 end
@@ -156,13 +156,13 @@ local function accountBankFrameClosed()
     AddOnTable.Sets[BagSetType.Backpack.Id]:AutoClose()
 
     -- if auto open is NOT enabled for the first container, ensure that it is still being closed.
-     if not BBConfig[BagSetType.AccountBank.Id][1].AutoOpen then
+     if not AddOnTable.Config.Current[BagSetType.AccountBank.Id][1].AutoOpen then
         AddOnTable.Sets[BagSetType.AccountBank.Id].Containers[1].Frame:Hide()
      end
 end
 
 local function configUpdateHook()
-    if BBConfig[BagSetType.AccountBank.Id].Enabled then
+    if AddOnTable.Config.Current[BagSetType.AccountBank.Id].Enabled then
         accountBankFrameOpenedOwner = EventRegistry:RegisterFrameEventAndCallback("BANKFRAME_OPENED", accountBankFrameOpened, nil)
         accountBankFrameClosedOwner = EventRegistry:RegisterFrameEventAndCallback("BANKFRAME_CLOSED", accountBankFrameClosed, nil)
     else
@@ -235,7 +235,7 @@ function BaudBagFirstAccountBankMixin:OnAccountBankShow()
 end
 
 function BaudBagFirstAccountBankMixin:OnAccountBankEvent(event, ...)
-    if not BBConfig[BagSetType.AccountBank.Id].Enabled then
+    if not AddOnTable.Config.Current[BagSetType.AccountBank.Id].Enabled then
         return
     end
 

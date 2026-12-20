@@ -205,7 +205,7 @@ local function BaudBag_BagHandledByBaudBag(id)
             NUM_TOTAL_EQUIPPED_BAG_SLOTS (first bank bag)
             NUM_BANKBAGSLOTS (number of bank bags)
       ]]
-    return (AddOnTable.Functions.IsBankContainer(id) and BBConfig[2].Enabled) or (AddOnTable.Functions.IsInventory(id) and BBConfig[1].Enabled) or (id == AddOnTable.BlizzConstants.KEYRING_CONTAINER);
+    return (AddOnTable.Functions.IsBankContainer(id) and AddOnTable.Config.Current[2].Enabled) or (AddOnTable.Functions.IsInventory(id) and AddOnTable.Config.Current[1].Enabled) or (id == AddOnTable.BlizzConstants.KEYRING_CONTAINER);
 end
 AddOnTable.Functions.BagHandledByBaudBag = BaudBag_BagHandledByBaudBag
 

@@ -19,12 +19,12 @@ local Func = function(self, event, ...)
 
     if not AddOnTable.State.BankOpen then return end
 
-    local showColor = BBConfig.RarityColor
-    local rarityIntensity = BBConfig.RarityIntensity
+    local config = AddOnTable.Config.Current
+    local showColor = config.RarityColor
+    local rarityIntensity = config.RarityIntensity
 
     local bagCache = AddOnTable.Cache:GetBagCache(AddOnTable.BlizzConstants.REAGENTBANK_CONTAINER)
     local subBagObject = AddOnTable["SubBags"][AddOnTable.BlizzConstants.REAGENTBANK_CONTAINER]
-    --local rarityColor = BBConfig[2].RarityColor
     local finishItemButtonUpdateCallback = function(itemButton, link, newCacheEntry)
         bagCache[slot] = newCacheEntry
     end
