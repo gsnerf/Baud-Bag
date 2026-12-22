@@ -48,6 +48,7 @@ local BaudBag_DebugCfg = {
     ItemHandle  = { Name = "Item",          Active = false },
     Keyring     = { Name = "Keyring",       Active = false },
     AccountBank = { Name = "Account Bank",  Active = false },
+    Profiles    = { Name = "Profiles",      Active = false },
 
     -- this is for everything else that is supposed to be a temporary debug message
     Temp        = { Name = "Temp",          Active = false }

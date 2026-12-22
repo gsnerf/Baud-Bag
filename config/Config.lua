@@ -32,7 +32,7 @@ local Localized	= AddOnTable.Localized
 
 ---@class SettingsCategory type marker to represent the category returned when registering the options frame with the settings system
 
-
+---This is the entry for the whole configuration system, it needs to be put into the AddOnTable basically immediately on load and then initialized when then saved variables are available!
 ---@class ConfigSystem
 local ConfigSystem = {
     ---@type Config
@@ -41,6 +41,7 @@ local ConfigSystem = {
     Options = nil,
     ---@type SettingsCategory
     Category = nil,
+    Profiles = nil
 }
 
 AddOnTable.Config = ConfigSystem
@@ -198,7 +199,10 @@ end
 function ConfigSystem:Restore()
     AddOnTable.Functions.DebugMessage("Config", "Restoring config structure:");
 	
-    -- ensure saved variable follows current structure
+    -- ensure profile system is available
+    self:InitProfiles()
+
+    -- now take care of current configuration
     ---@type Config
     BaudBag_Cfg = self:RestoreConfigToObject(BaudBag_Cfg)
     self.Current = BaudBag_Cfg
