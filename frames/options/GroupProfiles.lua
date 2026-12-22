@@ -9,10 +9,20 @@ local Localized = AddOnTable.Localized
 BaudBagOptionsGroupProfilesMixin = {}
 
 local function ProfileSelection_isSelected(profileId)
-    return profileId == "some profile id"
+    return profileId == AddOnTable.Config.CurrentProfile
 end
 
 local function ProfileSelection_changed(newProfileId)
+    -- switch profile
+    AddOnTable.Config.CurrentProfile = newProfileId
+    AddOnTable.Config.Current = AddOnTable.Config.Profiles.Stored[newProfileId].Config
+    
+    -- update dependent elements (note: this seems silly... should probably unify)
+    AddOnTable:Configuration_Updated()
+    AddOnTable:ConfigUpdated()
+    for _, set in pairs(AddOnTable.Sets) do
+        set:ReloadConfig()
+    end
 end
 
 function BaudBagOptionsGroupProfilesMixin:Initialize()
@@ -21,7 +31,9 @@ function BaudBagOptionsGroupProfilesMixin:Initialize()
     self.ProfileSelection:SetDefaultText("no selection")
 
     local profileList = {}
-    profileList["Default"] = "Default"
+    for _, profile in pairs(AddOnTable.Config.Profiles.Stored) do
+        profileList[profile.Name] = profile.Name
+    end
 
     self.ProfileSelection:Setup(profileList, ProfileSelection_isSelected, ProfileSelection_changed)
 
@@ -29,4 +41,9 @@ function BaudBagOptionsGroupProfilesMixin:Initialize()
     self.NewProfileName.Left:SetHeight(self.NewProfileName.textFieldHeight)
     self.NewProfileName.Middle:SetHeight(self.NewProfileName.textFieldHeight)
     self.NewProfileName.Right:SetHeight(self.NewProfileName.textFieldHeight)
+end
+
+function BaudBagOptionsGroupProfilesMixin:UpdateContent()
+    local config = AddOnTable.Config
+    self.DeleteProfile:SetEnabled(not config.Profiles.Stored[config.CurrentProfile].Locked)
 end

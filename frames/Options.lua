@@ -113,6 +113,7 @@ end
 function BaudBagOptionsMixin:Update()
     Updating = true
     
+    self.GroupProfiles:UpdateContent()
     self.GroupGlobal:UpdateContent()
     self.GroupContainer.BagSet:UpdateContent()
 

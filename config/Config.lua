@@ -37,14 +37,17 @@ local Localized	= AddOnTable.Localized
 local ConfigSystem = {
     ---@type Config
     Current = nil,
+    ---@type string
+    CurrentProfile = nil,
     ---@type ConfigOptions
     Options = nil,
     ---@type SettingsCategory
     Category = nil,
     Profiles = nil
 }
-
 AddOnTable.Config = ConfigSystem
+
+local savedVarStructureVersion = 120107
 
 --- helper method to minify the code, checks the given variable and possibly returns a default value
 ---@param toCheck table|boolean|number|string a variable to check
@@ -147,7 +150,7 @@ local function ConvertBackgroundToTheme(backgroundId)
     return nil
 end
 
-local function ConvertOldConfig(configToConvert)
+local function ConvertPreProfileConfig(configToConvert)
     -- take over old sell junk data
     local BBConfig = configToConvert
     if (type(BBConfig[1]) == "table" and type(BBConfig[1].SellJunk) == "boolean") then
@@ -196,19 +199,48 @@ local function ConvertOldConfig(configToConvert)
     
 end
 
+function ConfigSystem:CheckSavedVariable()
+
+    -- first load case
+    if (BaudBag_Cfg == nil) then
+        BaudBag_Cfg = {
+            StructureVersion = savedVarStructureVersion,
+            ProfileName = self.Profiles.Default
+        }
+        return
+    end
+
+    -- first load after introduction of profile system
+    if (type(BaudBag_Cfg) == "table" and BaudBag_Cfg.StructureVersion == nil) then
+        -- ensure, that the old config object is complete
+        self:RestoreConfigToObject(BaudBag_Cfg)
+
+        -- now check that we migrated all previous changes
+        ConvertPreProfileConfig(BaudBag_Cfg)
+
+        -- lastly convert to profile
+        local profileName = self.Profiles:ConvertToProfile(BaudBag_Cfg)
+        BaudBag_Cfg = {
+            StructureVersion = savedVarStructureVersion,
+            ProfileName = profileName
+        }
+    end
+end
+
 function ConfigSystem:Restore()
     AddOnTable.Functions.DebugMessage("Config", "Restoring config structure:");
 	
     -- ensure profile system is available
     self:InitProfiles()
 
-    -- now take care of current configuration
-    ---@type Config
-    BaudBag_Cfg = self:RestoreConfigToObject(BaudBag_Cfg)
-    self.Current = BaudBag_Cfg
+    -- update saved variable
+    self:CheckSavedVariable()
+    
+    -- load profile from saved var
+    self.CurrentProfile = BaudBag_Cfg.ProfileName
+    self.Current = self.Profiles.Stored[self.CurrentProfile].Config
 
-    -- now ensure, that old settings are correctly migrated to the new ones
-    ConvertOldConfig(self.Current)
+    -- wakeup everyone that is reliant on the configuration
     AddOnTable:Configuration_Loaded()
 end
 

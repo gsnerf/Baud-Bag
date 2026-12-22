@@ -17,11 +17,37 @@ end
 
 ---@class CharProfile
 ---@field Name string profile name shown in selection and used for referencing
----@field Deletable boolean weather the profile can be deleted or not (mostly to avoid the build in one to be deleted)
+---@field Locked boolean weather the profile can be deleted or not (mostly to avoid the build in one to be deleted), can be nil
 ---@field Config Config configuration to load when profile is applied
 
 ---@class Profile
 local ProfileMixin = {}
+
+---@return string string representation of the profile key to use for storing and accessing the profile
+local function CreateKey()
+    local firstname, surname = UnitName("player")
+
+    -- surname will only be filled on forever, we want the profile to have the full name in this case
+    if (surname ~= nil) then
+        return firstname.." "..surname
+    end
+
+    -- on other systems we want the realm name to be part of the key, to ensure a unique profile even if the player reuses the same char name on multiple realms
+    
+    return firstname.." - "..GetRealmName()
+end
+
+---this comes into play when we migrate an "BaudBag_Cfg" that wasn't based on profiles to a new profile
+---@param oldConfig Config
+function ProfileMixin:ConvertToProfile(oldConfig)
+    local profileName = CreateKey()
+    local profile = {
+        Name = profileName,
+        Config = oldConfig
+    }
+    self.Stored[profileName] = profile
+    return profileName
+end
 
 -- -------------------------------------
 -- init --------------------------------
@@ -37,17 +63,19 @@ function AddOnTable.Config:InitProfiles()
         BaudBag_Profiles = {
             StructureVersion = structureVersion,
             Default = "Default",
-            Stored = {
-                Default = AddOnTable.Config:RestoreConfigToObject(nil)
-            }
+            Stored = {}
         }
     end
 
-    -- fallback if the user killed all his profiles
+    -- fallback for first load or if the user killed all his profiles
     if table.count(BaudBag_Profiles.Stored) == 0 then
         BaudBag_Profiles.Default = "Default"
         BaudBag_Profiles.Stored = {
-            Default = AddOnTable.Config:RestoreConfigToObject(nil)
+            Default = {
+                Name = "Default",
+                Locked = true,
+                Config = AddOnTable.Config:RestoreConfigToObject(nil)
+            }
         }
     end
 
