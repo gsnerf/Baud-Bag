@@ -94,7 +94,7 @@ local function performDelete()
 
     -- delete
     AddOnTable.Config.CurrentProfile = AddOnTable.Config.Profiles.Default
-    AddOnTable.Config.Current = AddOnTable.Config.Profiles.Stored[AddOnTable.Config.CurrentProfile]
+    AddOnTable.Config.Current = AddOnTable.Config.Profiles.Stored[AddOnTable.Config.CurrentProfile].Config
     AddOnTable.Config.Profiles.Stored[profileName] = nil
     BaudBag_Cfg.ProfileName = AddOnTable.Config.CurrentProfile
 
