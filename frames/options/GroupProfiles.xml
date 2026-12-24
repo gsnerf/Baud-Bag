@@ -41,7 +41,7 @@
                 </Scripts>
             </Button>
 
-            <Button parentKey="DeleteProfile" inherits="UIButtonTemplate">
+            <Button parentKey="DeleteProfile" inherits="UIButtonTemplate" mixin="DeleteProfileMixin">
                 <Anchors>
                     <Anchor point="LEFT" relativeKey="$parent.ResetProfile" relativePoint="RIGHT" x="5" />
                 </Anchors>
@@ -49,6 +49,9 @@
                 <KeyValues>
                     <KeyValue key="buttonArtKit" value="128-RedButton-Minus" type="string"/>
                 </KeyValues>
+                <Scripts>
+                    <OnClick method="DeleteProfile" />
+                </Scripts>
             </Button>
 
             <EditBox parentKey="NewProfileName" inherits="InputBoxTemplate" letters="40" autoFocus="false">

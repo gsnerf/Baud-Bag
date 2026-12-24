@@ -75,6 +75,49 @@ function ResetProfileMixin:ResetProfile()
     StaticPopup_Show("BAUDBAG_PROFILES_RESET")
 end
 
+-- [[ ------------------------ Delete Profile Button ------------------------ ]] --
+
+local function performDelete()
+    -- gather
+    local profileName = AddOnTable.Config.CurrentProfile
+    AddOnTable.Functions.DebugMessage("Profiles", "deleting profile '"..profileName.."'")
+
+    -- delete
+    AddOnTable.Config.CurrentProfile = AddOnTable.Config.Profiles.Default
+    AddOnTable.Config.Current = AddOnTable.Config.Profiles.Stored[AddOnTable.Config.CurrentProfile]
+    AddOnTable.Config.Profiles.Stored[profileName] = nil
+    BaudBag_Cfg.ProfileName = AddOnTable.Config.CurrentProfile
+
+    -- update
+    triggerProfileReload()
+end
+
+StaticPopupDialogs["BAUDBAG_PROFILES_DELETE"] = {
+    text = Localized.OptionsProfilesDeleteConfirmation,
+    button1 = ACCEPT,
+    button2 = CANCEL,
+    showAlert = true,
+    OnAccept = function(self)
+        AddOnTable.Functions.DebugMessage("Profiles", "delete confirmed by user")
+        performDelete()
+    end,
+    OnCancel = function(self, data, reason)
+        if reason == "clicked" then
+            AddOnTable.Functions.DebugMessage("Profiles", "delete cancelled by user")
+        end
+    end,
+    timeout = 0,
+    whileDead = true,
+    hideOnEscape = true,
+    preferredIndex = 3,
+}
+
+DeleteProfileMixin = {}
+
+function DeleteProfileMixin:DeleteProfile()
+    StaticPopup_Show("BAUDBAG_PROFILES_DELETE")
+end
+
 -- [[ ------------------------ Overall Profile Group ------------------------ ]] --
 
 function BaudBagOptionsGroupProfilesMixin:Initialize()

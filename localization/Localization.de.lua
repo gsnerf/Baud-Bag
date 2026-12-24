@@ -76,4 +76,5 @@ if (GetLocale() == "deDE") then
     L.ShowAccountBank = "Kriegsmeutenbank anzeigen"
     L.Cache_Migration_110200 = "BaudBag update info: Aufgrund von massiven Änderungen am Bank-System, mussten die Daten für die offline Bank resettet werden. Bitte besuche die Bank einmalig um die Daten neu zu generieren. Die offline Bank wird sich nicht öffnen bis die Daten generiert wurden!"
     L.OptionsProfilesResetConfirmation = "Willst du das aktuell gewählte Profil wirklich auf Standard-Einstellungen zurück setzen?"
+    L.OptionsProfilesDeleteConfirmation = "Willst du das aktuell gewählte Profil wirklich löschen? Statt dessen wird das Standard-Profil geladen."
 end
