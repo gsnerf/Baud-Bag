@@ -78,7 +78,7 @@
                 </Scripts>
             </EditBox>
 
-            <Button parentKey="AddProfile" inherits="UIButtonTemplate">
+            <Button parentKey="AddProfile" inherits="UIButtonTemplate" mixin="AddProfileMixin">
                 <Anchors>
                     <Anchor point="LEFT" relativeKey="$parent.NewProfileName" relativePoint="RIGHT" x="7" />
                 </Anchors>
@@ -86,6 +86,9 @@
                 <KeyValues>
                     <KeyValue key="buttonArtKit" value="128-RedButton-Plus" type="string"/>
                 </KeyValues>
+                <Scripts>
+                    <OnClick method="AddProfile" />
+                </Scripts>
             </Button>
         </Frames>
     </Frame>

@@ -128,6 +128,29 @@ function DeleteProfileMixin:DeleteProfile()
     StaticPopup_Show("BAUDBAG_PROFILES_DELETE")
 end
 
+-- [[ ------------------------ Add Profile Button ------------------------ ]] --
+
+AddProfileMixin = {}
+
+function AddProfileMixin:AddProfile()
+    -- gather
+    local nameEditBox = self:GetParent().NewProfileName
+    local profileName = nameEditBox:GetText()
+
+    -- add
+    AddOnTable.Config.Profiles.Stored[profileName] = {
+        Name = profileName,
+        Config = AddOnTable.Config:RestoreConfigToObject(nil)
+    }
+    AddOnTable.Config.CurrentProfile = profileName
+    AddOnTable.Config.Current = AddOnTable.Config.Profiles.Stored[profileName].Config
+    BaudBag_Cfg.ProfileName = profileName
+
+    -- update
+    nameEditBox:SetText("")
+    triggerProfileReload()
+end
+
 -- [[ ------------------------ Overall Profile Group ------------------------ ]] --
 
 function BaudBagOptionsGroupProfilesMixin:Initialize()
