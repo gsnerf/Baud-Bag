@@ -28,7 +28,7 @@
                 </Layers>
             </Frame>
 
-            <Button parentKey="ResetProfile" inherits="UIButtonTemplate">
+            <Button parentKey="ResetProfile" inherits="UIButtonTemplate" mixin="ResetProfileMixin">
                 <Anchors>
                     <Anchor point="LEFT" relativeKey="$parent.ProfileSelection" relativePoint="RIGHT" x="7" />
                 </Anchors>
@@ -36,6 +36,9 @@
                 <KeyValues>
                     <KeyValue key="buttonArtKit" value="128-RedButton-Refresh" type="string"/>
                 </KeyValues>
+                <Scripts>
+                    <OnClick method="ResetProfile" />
+                </Scripts>
             </Button>
 
             <Button parentKey="DeleteProfile" inherits="UIButtonTemplate">

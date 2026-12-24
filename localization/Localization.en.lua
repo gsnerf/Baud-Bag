@@ -86,4 +86,5 @@ AddOnTable["Localized"] = {
     AccountBank = "Warband Bank",
     ShowAccountBank = "Show Warband Bank",
     Cache_Migration_110200 = "BaudBag migration notice: Due to massive changes in the bank system, the cache for bank and warband bank had to be erazed. Please visit the bank once, to refill. Offline banks will not open until cache is refilled!",
+    OptionsProfilesResetConfirmation = "Do you really want to reset the current profile to addon defaults?",
 }

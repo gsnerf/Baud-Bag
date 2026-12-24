@@ -4,6 +4,17 @@ local _
 
 local Localized = AddOnTable.Localized
 
+-- note: this seems silly... should probably unify the calls into ONE
+local function triggerProfileReload()
+    AddOnTable:Configuration_Updated()
+    AddOnTable:ConfigUpdated()
+    for _, set in pairs(AddOnTable.Sets) do
+        set:ReloadConfig()
+    end
+end
+
+-- [[ ------------------------ Profile Selection Dropdown ------------------------ ]] --
+
 ---@class OptionsGroupProfiles
 ---@field Header FontString
 BaudBagOptionsGroupProfilesMixin = {}
@@ -17,13 +28,53 @@ local function ProfileSelection_changed(newProfileId)
     AddOnTable.Config.CurrentProfile = newProfileId
     AddOnTable.Config.Current = AddOnTable.Config.Profiles.Stored[newProfileId].Config
     
-    -- update dependent elements (note: this seems silly... should probably unify)
-    AddOnTable:Configuration_Updated()
-    AddOnTable:ConfigUpdated()
-    for _, set in pairs(AddOnTable.Sets) do
-        set:ReloadConfig()
-    end
+    -- update dependent elements
+    triggerProfileReload()
 end
+
+-- [[ ------------------------ Reset Profile Button ------------------------ ]] --
+
+local function performReset()
+    -- gather
+    local profileName = AddOnTable.Config.CurrentProfile
+    local profile = AddOnTable.Config.Profiles.Stored[profileName]
+    AddOnTable.Functions.DebugMessage("Profiles", "resetting profile '"..profileName.."'")
+
+    -- reset
+    profile.Config = AddOnTable.Config:RestoreConfigToObject(nil)
+    AddOnTable.Config.Current = profile.Config
+
+    -- update
+    triggerProfileReload()
+end
+
+StaticPopupDialogs["BAUDBAG_PROFILES_RESET"] = {
+    text = Localized.OptionsProfilesResetConfirmation,
+    button1 = ACCEPT,
+    button2 = CANCEL,
+    showAlert = true,
+    OnAccept = function(self)
+        AddOnTable.Functions.DebugMessage("Profiles", "reset confirmed by user")
+        performReset()
+    end,
+    OnCancel = function(self, data, reason)
+        if reason == "clicked" then
+            AddOnTable.Functions.DebugMessage("Profiles", "reset cancelled by user")
+        end
+    end,
+    timeout = 0,
+    whileDead = true,
+    hideOnEscape = true,
+    preferredIndex = 3,
+}
+
+ResetProfileMixin = {}
+
+function ResetProfileMixin:ResetProfile()
+    StaticPopup_Show("BAUDBAG_PROFILES_RESET")
+end
+
+-- [[ ------------------------ Overall Profile Group ------------------------ ]] --
 
 function BaudBagOptionsGroupProfilesMixin:Initialize()
     self.Header.Label:SetText(Localized.OptionsGroupProfiles)
