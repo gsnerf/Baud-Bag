@@ -27,6 +27,7 @@ local function ProfileSelection_changed(newProfileId)
     -- switch profile
     AddOnTable.Config.CurrentProfile = newProfileId
     AddOnTable.Config.Current = AddOnTable.Config.Profiles.Stored[newProfileId].Config
+    BaudBag_Cfg.ProfileName = newProfileId
     
     -- update dependent elements
     triggerProfileReload()
