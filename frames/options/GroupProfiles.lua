@@ -13,11 +13,11 @@ local function triggerProfileReload()
     end
 end
 
--- [[ ------------------------ Profile Selection Dropdown ------------------------ ]] --
-
 ---@class OptionsGroupProfiles
 ---@field Header FontString
 BaudBagOptionsGroupProfilesMixin = {}
+
+-- [[ ------------------------ Profile Selection Dropdown ------------------------ ]] --
 
 local function ProfileSelection_isSelected(profileId)
     return profileId == AddOnTable.Config.CurrentProfile
@@ -31,6 +31,16 @@ local function ProfileSelection_changed(newProfileId)
     
     -- update dependent elements
     triggerProfileReload()
+end
+
+
+function BaudBagOptionsGroupProfilesMixin:InitDropdown()
+    local profileList = {}
+    for _, profile in pairs(AddOnTable.Config.Profiles.Stored) do
+        profileList[profile.Name] = profile.Name
+    end
+
+    self.ProfileSelection:Setup(profileList, ProfileSelection_isSelected, ProfileSelection_changed)
 end
 
 -- [[ ------------------------ Reset Profile Button ------------------------ ]] --
@@ -125,13 +135,8 @@ function BaudBagOptionsGroupProfilesMixin:Initialize()
     self.ProfileSelection.Label:SetText("current profile")
     self.ProfileSelection:SetDefaultText("no selection")
 
-    local profileList = {}
-    for _, profile in pairs(AddOnTable.Config.Profiles.Stored) do
-        profileList[profile.Name] = profile.Name
-    end
-
-    self.ProfileSelection:Setup(profileList, ProfileSelection_isSelected, ProfileSelection_changed)
-
+    self:InitDropdown()
+    
     self.NewProfileName.Label:SetText("new profile name")
     self.NewProfileName.Left:SetHeight(self.NewProfileName.textFieldHeight)
     self.NewProfileName.Middle:SetHeight(self.NewProfileName.textFieldHeight)
@@ -140,5 +145,6 @@ end
 
 function BaudBagOptionsGroupProfilesMixin:UpdateContent()
     local config = AddOnTable.Config
+    self:InitDropdown()
     self.DeleteProfile:SetEnabled(not config.Profiles.Stored[config.CurrentProfile].Locked)
 end
