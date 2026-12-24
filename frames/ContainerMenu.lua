@@ -14,11 +14,11 @@ function BaudBagContainerMenuButtonMixin:ToggleContainerLock()
 
     local bagSet = containerMenu.BagSet
     local containerId = containerMenu.ContainerId
-    local currentValue = AddOnTable.Config[bagSet][containerId].Locked
+    local currentValue = AddOnTable.Config.Current[bagSet][containerId].Locked
 
     AddOnTable.Functions.DebugMessage("ContainerMenu", "toggeling container lock (bagSet, containerId, currentConfig)", bagSet, containerId, currentValue)
 
-    AddOnTable.Config[bagSet][containerId].Locked = not currentValue
+    AddOnTable.Config.Current[bagSet][containerId].Locked = not currentValue
     containerMenu:Hide()
 end
 
@@ -346,7 +346,7 @@ function BaudBagContainerMenuMixin:OnShow()
     self:RegisterEvent("GLOBAL_MOUSE_DOWN")
 
     -- general stuff
-    self.BagSpecific.Lock:SetChecked(AddOnTable.Config[self.BagSet][self.ContainerId].Locked)
+    self.BagSpecific.Lock:SetChecked(AddOnTable.Config.Current[self.BagSet][self.ContainerId].Locked)
     self.General.ShowOptions:SetChecked(false)
     if (self.General.ShowBankButton) then
         self.General.ShowBankButton:SetChecked(false)
