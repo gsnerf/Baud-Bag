@@ -3,37 +3,8 @@ local AddOnTable = select(2, ...)
 local _
 
 local Localized = AddOnTable.Localized
-local MaxBags   = math.max(
-                    1 + AddOnTable.BlizzConstants.BACKPACK_CONTAINER_NUM + AddOnTable.BlizzConstants.BACKPACK_REAGENT_BAG_NUM, -- number of bag containers
-                    1 + AddOnTable.BlizzConstants.BANK_CONTAINER_NUM + (AddOnTable.State.ReagentBankSupported and 1 or 0), --number of regular bank containers
-                    AddOnTable.BlizzConstants.ACCOUNT_BANK_CONTAINER_NUM
-                ) -- identify the maximum number of bags that any of the known bagsets will contain
 local Prefix    = "BaudBagOptions"
 local Updating  = false
-local category = nil
-
-local SelectedBags      = BagSetType.Backpack.Id
-local SelectedContainer = 1
-local SetSize           = {} -- this list will be filled with values read from the specific BagSetType defined at time of AddOnTable:EssentialsLoaded()
-
-local TextureNames = {
-    Localized.BlizInventory,
-    Localized.BlizBank,
-    Localized.BlizKeyring,
-    Localized.Transparent,
-    Localized.Solid,
-    Localized.Transparent2
-}
-
-BACKDROP_BB_OPTIONS_CONTAINER = {
-	bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
-	edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-	tile = true,
-	tileEdge = true,
-	tileSize = 16,
-	edgeSize = 16,
-	insets = { left = 5, right = 5, top = 5, bottom = 5 },
-}
 
 ---@class BaudBagOptions: Frame
 ---@field GroupContainer OptionsGroupContainer the group representing the container options for a specific bag set
@@ -62,7 +33,7 @@ function BaudBagOptionsMixin:Initialize(event, ...)
         local category = Settings.RegisterCanvasLayoutCategory(self, "Baud Bag")
         Settings.RegisterAddOnCategory(category)
         AddOnTable.Functions.DebugMessage("Options", "Using new settings system to register category", category)
-        AddOnTable.SettingsCategory = category
+        AddOnTable.Config.Category = category
     else
         InterfaceOptions_AddCategory(self)
     end
@@ -71,34 +42,14 @@ function BaudBagOptionsMixin:Initialize(event, ...)
     self.Title:SetText("Baud Bag "..Localized.Options)
     self.Version:SetText("(v"..AddOnTable.BlizzAPI.GetAddOnMetadata("BaudBag","Version")..")")
     
-    self.GroupGlobal.Header.Label:SetText(Localized.OptionsGroupGlobal)
-    self.GroupGlobal.ResetPositionsButton.Text:SetText(Localized.OptionsResetAllPositions)
-    self.GroupGlobal.ResetPositionsButton.tooltipText = Localized.OptionsResetAllPositionsTooltip
-
-    -- localized global checkbox labels
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Global.CheckButtons) do
-        local checkButton = self.GroupGlobal["CheckButton"..Key]
-        checkButton:UpdateText(Value.Text, Value.TooltipText)
-
-        if (not Value.CanBeSet) then
-            checkButton:Disable()
-            checkButton:SetText(Value.Text.." ("..Value.UnavailableText..")")
-        end
-    end
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Global.SliderBars) do
-        local slider = self.GroupGlobal["Slider"..Key]
-        slider.Low:SetText(Value.Low)
-        slider.High:SetText(Value.High)
-        slider.tooltipText = Value.TooltipText
-        slider.valueStep   = Value.Step
-    end
-
+    self.GroupProfiles:Initialize()
+    self.GroupGlobal:Initialize()
     self.GroupContainer:Initialize()
     self.GroupContainer.BagSet:Initialize()
 
     -- some slash command settings
     SlashCmdList[Prefix..'_SLASHCMD'] = function()
-        local category = AddOnTable.SettingsCategory
+        local category = AddOnTable.Config.Category
         if (category ~= nil) then
             -- retail options system
             AddOnTable.Functions.DebugMessage("Options", "Using new settings system to open category", category:GetID())
@@ -126,22 +77,6 @@ function BaudBagOptionsMixin:OnRefresh(event, ...)
     self:Update()
 end
 
---[[ Dynamic Bags/Container Clicks ]]
-function BaudBagOptionsBag_OnClick(self, event, ...)
-    SelectedContainer = self:GetID()
-    BaudBagOptions:Update()
-end
-
---[[ Name TextBox functions ]]
-function BaudBagOptionsNameEditBox_OnTextChanged(self, wasUserInput)
-    if Updating or not wasUserInput then
-        return
-    end
-
-    BBConfig[SelectedBags][SelectedContainer].Name =self:GetText()
-    AddOnTable.Sets[SelectedBags].Containers[SelectedContainer]:UpdateName() -- TODO: move to BaudBagBBConfig save?
-end
-
 
 --[[ slider functions ]]--
 BaudBagOptionsSliderTemplateMixin = {}
@@ -163,14 +98,7 @@ function BaudBagOptionsSliderTemplateMixin:OnValueChanged()
     --[[ END !!!TEMPORARY!!! ]]--
 
     -- update description of slider
-    if (self:GetParent() == BaudBagOptions.GroupGlobal) then
-        local sliderText = BaudBagOptions.GroupGlobal["Slider"..self:GetID()].Text
-        sliderText:SetText( format( AddOnTable.ConfigOptions.Global.SliderBars[self:GetID()].Text, self:GetValue() ) )
-    else
-        local sliderText = BaudBagOptions.GroupContainer.BagSet["Slider"..self:GetID()].Text
-        sliderText:SetText( format( AddOnTable.ConfigOptions.Container.SliderBars[self:GetID()].Text, self:GetValue() ) )
-    end
-    
+    self.Text:SetText( format( self.description, self:GetValue() ) )
     
     -- events are also called when values are set on load, make sure to not end in an update loop
     if Updating then
@@ -178,59 +106,15 @@ function BaudBagOptionsSliderTemplateMixin:OnValueChanged()
         return
     end
     
-    if (self:GetParent() == BaudBagOptions.GroupGlobal) then
-        AddOnTable.Functions.DebugMessage("Options", "Updating value of global slider with id "..self:GetID().." to "..self:GetValue())
-        
-        -- save BBConfig entry
-        local SavedVar = AddOnTable.ConfigOptions.Global.SliderBars[self:GetID()].SavedVar
-        AddOnTable.Functions.DebugMessage("Options", "The variable associated with this value is "..SavedVar)
-        BBConfig[SavedVar] = self:GetValue()
-
-        AddOnTable.Functions.ForEachOpenContainer(
-            function (container)
-                container:Update()
-            end
-        )
-    else
-        AddOnTable.Functions.DebugMessage("Options", "Updating value of container slider with id "..self:GetID().." to "..self:GetValue())
-
-        -- save BBConfig entry
-        local SavedVar = AddOnTable.ConfigOptions.Container.SliderBars[self:GetID()].SavedVar
-        AddOnTable.Functions.DebugMessage("Options", "The variable associated with this value is "..SavedVar)
-        BBConfig[SelectedBags][SelectedContainer][SavedVar] = self:GetValue()
-
-        -- cause the appropriate update  -- TODO: move to BaudBagBBConfig save?
-        if (SavedVar == "Scale") then
-            AddOnTable.Sets[SelectedBags].Containers[SelectedContainer]:UpdateFromConfig()
-        elseif (SavedVar=="Columns") then
-            AddOnTable.Sets[SelectedBags].Containers[SelectedContainer]:Rebuild()
-            AddOnTable.Sets[SelectedBags].Containers[SelectedContainer]:Update()
-        end
-    end
+    self.storeSliderValue(self.savedVar, self:GetValue())
 end
 
 
 function BaudBagOptionsMixin:Update()
     Updating = true
-
-    -- load global checkbox and slider values
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Global.CheckButtons) do
-        local Button = self.GroupGlobal["CheckButton"..Key]
-        Button:SetChecked(BBConfig[Value.SavedVar])
-    end
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Global.SliderBars) do
-        local slider = self.GroupGlobal["Slider"..Key]
-        slider:SetValue(BBConfig[Value.SavedVar])
-
-        if (Value.DependsOn ~= nil and not BBConfig[Value.DependsOn]) then
-            slider:Disable()
-            slider.Text:SetFontObject("GameFontDisable")
-        else
-            slider:Enable()
-            slider.Text:SetFontObject("GameFontNormal")
-        end
-    end
     
+    self.GroupProfiles:UpdateContent()
+    self.GroupGlobal:UpdateContent()
     self.GroupContainer.BagSet:UpdateContent()
 
     Updating = false
@@ -244,332 +128,20 @@ end
 
 hooksecurefunc(AddOnTable, "Configuration_Updated", function(self) BaudBagOptions:Update() end)
 
-local function ResetContainerPosition(bagSet, containerId, container)
+PositionResetMixin = {}
+
+function PositionResetMixin:ResetContainerPosition(bagSet, containerId, container)
     container.Frame:ClearAllPoints()
     container.Frame:SetPoint("CENTER", UIParent)
     local x, y = container.Frame:GetCenter()
-    BBConfig[bagSet][containerId].Coords = {x, y}
+    AddOnTable.Config.Current[bagSet][containerId].Coords = {x, y}
 end
 
-PositionResetMixin = {}
 function PositionResetMixin:ResetPosition()
-    if (self:GetParent() == BaudBagOptions.GroupGlobal) then
-        AddOnTable.Functions.ForEachContainer(function(bagSet, containerId, container)
-            ResetContainerPosition(bagSet, containerId, container)
-        end)
-    else
-        local container = AddOnTable.Sets[SelectedBags].Containers[SelectedContainer]
-        ResetContainerPosition(SelectedBags, SelectedContainer, container)
-    end
+    -- wrapper method because I apparently can't just easily override this method
+    self.ResetPosition(self)
 end
 
----@class OptionsGroupContainer
----@field Header FontString
----@field BagSet OptionsBagSet the options for a specific container in the selected bag set
-BaudBagOptionsGroupContainerMixin = {}
-
----Creates a tab button for a bag set by it's BagSetType, structure can be seen as comment in the GroupContainer in XML
----@param parent Frame the frame to use as a parent for the new button
----@param bagSetType BagSetTypeClass the bag set type as used in BagSetType global as value
----@param lastTabButton Button the previous tab button used as an anchor for the new one
----@return Button|MinimalTabTemplate
-local function CreateBagSetTabButton(parent, bagSetType, lastTabButton)
-    local tabButtonName = "Tab"..bagSetType.TypeName
-    local tabButton = CreateFrame("Button", nil, parent, "MinimalTabTemplate")
-    parent[tabButtonName] = tabButton
-    tabButton:SetHeight(37)
-    tabButton.tabText = bagSetType.Name
-    tabButton.tabId = bagSetType.Id
-    if (lastTabButton) then
-        tabButton:SetPoint("TOPRIGHT", lastTabButton, "TOPLEFT", 0, 0)
-    else
-        tabButton:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -30, 10)
-    end
-    tabButton:OnLoad()
-    return tabButton
-end
-
-function BaudBagOptionsGroupContainerMixin:Initialize()
-    self.Header:SetText(Localized.OptionsGroupContainer)
-    self.tabButtons = {}
-    self.tabFrames = {}
-    self.tabsGroup = CreateRadioButtonGroup()
-
-    AddOnTable.Functions.DebugMessage("Options", "BaudBagOptionsBagSetMixin:EssentialsLoaded()")
-    local lastTabButton
-    for _, type in ipairs(BagSetTypeArray) do
-        -- create tabs for bagset selection
-        local tabButton = CreateBagSetTabButton(self, type, lastTabButton)
-        table.insert(self.tabButtons, tabButton)
-        lastTabButton = tabButton
-
-        -- ensure that we know how many container buttons are needed for this BagSetType
-        SetSize[type.Id] = type.NumberOfContainers
-    end
-
-    self.tabsGroup:AddButtons(self.tabButtons)
-    self.tabsGroup:SelectAtIndex(1)
-    self.tabsGroup:RegisterCallback(ButtonGroupBaseMixin.Event.Selected, self.OnTabSelected, self)
-end
-
-function BaudBagOptionsGroupContainerMixin:OnTabSelected(tab, tabIndex)
-    self.BagSet:ChangeBagSet(tab.tabId)
-	PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
-end
-
-
----@class OptionsBagSet: Frame
----@field NameInput EditBox
----@field ResetPositionButton Button
----@field BackgroundSelection DropdownButton
----@field EnabledCheck CheckButton
----@field CloseAllCheck CheckButton
-BaudBagOptionsBagSetMixin = {}
-
-local function CreateBagSetBagButtons(self)
-    --[[
-        create stubs for all possibly needed bag buttons:
-        1. create bag button
-        2. create container frame
-        3. create join checkbox if bag > 1
-    ]]
-    local Button, Container, Check
-    for Bag = 1, MaxBags do
-        Button    = CreateFrame("Button", Prefix.."Bag"..Bag,       self.BagFrame, Prefix.."BagTemplate")
-        Container = CreateFrame("Frame",  Prefix.."Container"..Bag, self.BagFrame, Prefix.."ContainerTemplate")
-        if (Bag == 1) then
-            -- first bag only has a container
-            Container:SetPoint("LEFT", _G[Prefix.."Bag1"], "LEFT", -6, 0)
-        else
-            -- all other bags also have a button to mark joins with the previous bags
-            Button:SetPoint("LEFT", Prefix.."Bag"..(Bag-1), "RIGHT", 8, 0)
-            Check = CreateFrame("CheckButton", Prefix.."JoinCheck"..Bag, Button, "BaudBagOptionsBagJoinCheckButtonTemplate")
-            Check:SetPoint("BOTTOM", Button, "TOP", 0, 4)
-            Check:SetPoint("LEFT", Button, "LEFT", -17, 0)
-            Check:SetID(Bag)
-            Check.tooltipText = Localized.CheckTooltip
-
-            if (Bag == MaxBags) then
-                Check:SetChecked(false)
-                Check:Disable()
-                Check:Hide()
-            end
-        end
-    end
-end
-
-local function ContainerBackgroundChanged(newThemeId)
-    AddOnTable.Functions.DebugMessage("Options", "container theme was changed", newThemeId)
-
-    BBConfig[SelectedBags][SelectedContainer].Theme = newThemeId
-    local container = AddOnTable.Sets[SelectedBags].Containers[SelectedContainer]
-    container:Rebuild()
-    container:Update()
-end
-
-local function BackgroundSelection_isSelected(themeId)
-    return themeId == BBConfig[SelectedBags][SelectedContainer].Theme
-end
-
---- Initializes the BagSet group frame:
---- * puts localized texts on all UI elements
---- * hooks events
---- * assigns fixed boundaries
---- * reates all the bag buttons that might be necessary for all of the bag sets
-function BaudBagOptionsBagSetMixin:Initialize()
-    -- localized text fields and buttons
-    self.NameInput.Text:SetText(Localized.ContainerName)
-    self.ResetPositionButton.Text:SetText(Localized.OptionsResetContainerPosition)
-    self.ResetPositionButton.tooltipText = Localized.OptionsResetContainerPositionTooltip
-    self.BackgroundSelection:SetDefaultText(Localized.Background)
-    
-    -- localized checkbox labels
-    self.EnabledCheck:UpdateText(Localized.Enabled, Localized.EnabledTooltip)
-    self.CloseAllCheck:UpdateText(Localized.CloseAll, Localized.CloseAllTooltip)
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Container.CheckButtons) do
-        local checkButton = self["CheckButton"..Key]
-        checkButton:UpdateText(Value.Text, Value.TooltipText)
-    end
-
-    -- set slider bounds
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Container.SliderBars) do
-        local slider = self["Slider"..Key]
-        slider.Low:SetText(Value.Low)
-        slider.High:SetText(Value.High)
-        slider.tooltipText = Value.TooltipText
-        slider.valueStep   = Value.Step
-    end
-
-    CreateBagSetBagButtons(self)
-
-    local backgroundList = {}
-    for _, theme in pairs(AddOnTable.Themes) do
-        backgroundList[theme.Id] = theme.Name
-    end
-
-    self.BackgroundSelection:Setup(backgroundList, BackgroundSelection_isSelected, ContainerBackgroundChanged)
-end
-
-local function UpdateBagButtons(self)
-    -- prepare vars
-    local Button, Check, Container, Texture
-    local ContNum = 1
-    local Bags = SetSize[SelectedBags]
-    local BagSet = AddOnTable.Sets[SelectedBags]
-
-    -- load bag specific options (position and show each button that belongs to the current set,
-    --		check joined box and create container frames)
-    BagSet:ForEachBag(
-        function(Bag, Index)
-            Button	= _G[Prefix.."Bag"..Index]
-            Check	= _G[Prefix.."JoinCheck"..Index]
-
-            AddOnTable.Functions.DebugMessage("Options", "[UpdateBagButtons] updating bag '"..Bag.."' with index '"..Index.."'")
-            
-            if (Index == 1) then
-                AddOnTable.Functions.DebugMessage("Options", "[UpdateBagButtons] first bag of the set, position it at a reasonable place")
-                -- only the first bag needs its position set, since the others are anchored to it
-                Button:SetPoint("LEFT", self.BagFrame, "CENTER", ((Bags / 2) * -44), 0)
-            elseif (not BagSet.Type.CanContainerBeJoined(Bag)) then
-                AddOnTable.Functions.DebugMessage("Options", "[UpdateBagButtons] bag cannot be joined with others, disabling the check button")
-                -- some containers, like the reagent bank and the reagent bag might not be joined with anything else
-                _G[Prefix.."Container"..ContNum]:SetPoint("RIGHT", Prefix.."Bag"..(Index - 1), "RIGHT", 6,0)
-                ContNum = ContNum + 1
-                _G[Prefix.."Container"..ContNum]:SetPoint("LEFT", Prefix.."Bag"..Index, "LEFT", -6,0)
-                Check:SetChecked(false)
-                Check:Disable()
-            else
-                AddOnTable.Functions.DebugMessage("Options", "[UpdateBagButtons] first bag of the set, position it at a reasonable place")
-                -- all other bag slots that are actually filled with bags may have a changeable joined state
-                if (BagSet.SubContainers[Bag].Size == 0) then
-                    AddOnTable.Functions.DebugMessage("Options", "[UpdateBagButtons] empty bag (probably no bag in slot or not bought bank slot)")
-                    Check:SetChecked(true)
-                    Check:Disable()
-                else
-                    AddOnTable.Functions.DebugMessage("Options", "[UpdateBagButtons] regular bag")
-                    Check:SetChecked(BBConfig[SelectedBags].Joined[Index]~=false)
-                    Check:Enable()
-                end
-
-                if not Check:GetChecked() then
-                    AddOnTable.Functions.DebugMessage("Options", "[UpdateBagButtons] current bag not joined with previous one, starting a new container representation")
-                    -- if not joined the last container needs to be aligned to the last bag and the current container needs to start here
-                    _G[Prefix.."Container"..ContNum]:SetPoint("RIGHT", Prefix.."Bag"..(Index - 1), "RIGHT", 6,0)
-                    ContNum = ContNum + 1
-                    _G[Prefix.."Container"..ContNum]:SetPoint("LEFT", Prefix.."Bag"..Index, "LEFT", -6,0)
-                end
-            end
-			
-            -- assign bag texture, id and get item to be shown
-            Texture = BagSet:GetSubContainerTexture(Bag)
-            AddOnTable.Functions.DebugMessage("Options", "[UpdateBagButtons] updating button with texture", Texture)
-            Button.Icon:SetTexture(Texture or select(2, AddOnTable.BlizzAPI.GetInventorySlotInfo("BAG0SLOT")))
-            Button:SetID(ContNum)
-            Button.SubContainerId = Bag
-            Button:Show()
-        end
-    )
-    AddOnTable.Functions.DebugMessage("Options", "[UpdateBagButtons] all bag buttons updated, identified "..ContNum.." containers")
-    _G[Prefix.."Container"..ContNum]:SetPoint("RIGHT", Prefix.."Bag"..Bags,"RIGHT",6,0)
-
-    -- make sure all bags after the last visible bag to be shown is hidden (e.g. the inventory has less bags then the bank)
-    for Index = Bags + 1, MaxBags do
-        AddOnTable.Functions.DebugMessage("Options", "[UpdateBagButtons] removing additional bag button "..Index)
-        _G[Prefix.."Bag"..Index]:Hide()
-    end
-
-    -- it must be made sure an existing container is selected
-    if (SelectedContainer > ContNum) then
-        AddOnTable.Functions.DebugMessage("Options", "[UpdateBagButtons] last selected container was higher than the number of currently existing ones... switching to container 1")
-        SelectedContainer = 1
-    end
-
-    -- mark currently selected bags and container or reset the markings
-    -- (checked-state for buttons and border for container)
-    local R, G, B
-    for Bag = 1, MaxBags do
-        Container	= _G[Prefix.."Container"..Bag]
-        Button		= _G[Prefix.."Bag"..Bag]
-        if (Button:GetID()==SelectedContainer) then
-            Button.SlotHighlightTexture:Show()
-        else
-            Button.SlotHighlightTexture:Hide()
-        end
-        if (Bag <= ContNum) then
-            if (Bag==SelectedContainer) then
-                Container:SetBackdropColor(1, 1, 0)
-                Container:SetBackdropBorderColor(1, 1, 0)
-            else
-                Container:SetBackdropColor(1, 1, 1)
-                Container:SetBackdropBorderColor(1, 1, 1)
-            end
-            Container:Show()
-        else
-            Container:Hide()
-        end
-    end
-end
-
-function BaudBagOptionsBagSetMixin:UpdateContent()
-    -- update global checkboxes
-    self.EnabledCheck:SetChecked(BBConfig[SelectedBags].Enabled~=false)
-    self.CloseAllCheck:SetChecked(BBConfig[SelectedBags].CloseAll~=false)
-
-    local linkedSetType = AddOnTable.Sets[SelectedBags].Type.LinkedSet()
-    if (linkedSetType) then
-        self.LinkedSet.Image:Show()
-        self.LinkedSet.tooltipText = format( Localized.EnabledLinkedSet, linkedSetType.Name)
-    else
-        self.LinkedSet.Image:Hide()
-        self.LinkedSet.tooltipText = ""
-    end
-
-    UpdateBagButtons(self)
-
-    -- load container name into the textbox
-    local nameInput = self.NameInput
-    nameInput:SetText(BBConfig[SelectedBags][SelectedContainer].Name or "test")
-    nameInput:SetCursorPosition(0)
-
-    -- load slider values
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Container.SliderBars) do
-        local Slider = self["Slider"..Key]
-        Slider:SetValue(BBConfig[SelectedBags][SelectedContainer][Value.SavedVar])
-    end
-
-    -- load checkbox values
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Container.CheckButtons) do
-        local Button = self["CheckButton"..Key]
-        Button:SetChecked(BBConfig[SelectedBags][SelectedContainer][Value.SavedVar])
-    end
-
-    -- load checkbox enabled
-    for Key, Value in ipairs(AddOnTable.ConfigOptions.Container.CheckButtons) do
-        local Button = self["CheckButton"..Key]
-        if (Value.DependsOn ~= nil and not BBConfig[SelectedBags][SelectedContainer][Value.DependsOn]) then
-            Button:Disable()
-        else
-            Button:Enable()
-        end
-    end
-
-    local selectedBackground = BBConfig[SelectedBags][SelectedContainer].Background
-    self.BackgroundSelection:UpdateSelection(selectedBackground)
-end
-
-function BaudBagOptionsBagSetMixin:ChangeBagSet(bagSetId)
-    SelectedBags = bagSetId
-    BaudBagOptions:Update()
-end
-
-BaudBagLinkedSetMixin = {}
-
-function BaudBagLinkedSetMixin:LinkedSet_OnEnter()
-    if ( self.tooltipText ) then
-        GetAppropriateTooltip():SetOwner(self, self.tooltipOwnerPoint or "ANCHOR_RIGHT")
-        GetAppropriateTooltip():SetText(self.tooltipText, nil, nil, nil, nil, true)
-    end
-end
 
 ---@class OptionsCheckButton: CheckButton
 ---@field Text FontString Holds the visible text for the button. Note: tag in XML is named ButtonText which (according to schema) is just an alias for FontString
@@ -600,62 +172,7 @@ function BaudBagOptionsCheckButtonMixin:OnLeave()
 end
 
 function BaudBagOptionsCheckButtonMixin:OnClick()
-    if self.settingsType == "Global" then
-        local savedVar = AddOnTable.ConfigOptions.Global.CheckButtons[self:GetID()].SavedVar
-        AddOnTable.Functions.DebugMessage("Options", "Update global variable: "..savedVar)
-        BBConfig[savedVar] = self:GetChecked()
-
-        if (savedVar == "RarityColor") then
-            AddOnTable.Functions.ForEachOpenContainer(
-                function (container)
-                    container:Update()
-                end
-            )
-        end
-    elseif self.settingsType == "BagSet" then
-        local savedVar = self.savedVar
-        AddOnTable.Functions.DebugMessage("Options", "Update bag set variable: "..savedVar)
-        
-        BBConfig[SelectedBags][savedVar] = self:GetChecked()
-
-        if (savedVar == "Enabled") then
-            local linkedSetType = AddOnTable.Sets[SelectedBags].Type.LinkedSet()
-            if (linkedSetType) then
-                BBConfig[linkedSetType.Id][savedVar] = self:GetChecked()
-            end
-            if (not self:GetChecked()) then
-                AddOnTable.Sets[SelectedBags]:Close()
-                if (linkedSetType) then
-                    AddOnTable.Sets[linkedSetType.Id]:Close()
-                end
-            end        
-            AddOnTable:ConfigUpdated()
-        end
-    elseif self.settingsType == "Container" then
-        local savedVar = AddOnTable.ConfigOptions.Container.CheckButtons[self:GetID()].SavedVar
-        AddOnTable.Functions.DebugMessage("Options", "Update container variable: "..savedVar)
-        BBConfig[SelectedBags][SelectedContainer][savedVar] = self:GetChecked()
-
-        -- make sure options who need it (visible things) update the affected container
-        if (savedVar == "BlankTop") or (savedVar == "RarityColor") then -- or (SavedVar == "RarityColorAltern") then
-            AddOnTable.Functions.DebugMessage("Options", "Want to update container: "..Prefix.."Container"..SelectedBags.."_"..SelectedContainer)
-            AddOnTable.Sets[SelectedBags].Containers[SelectedContainer]:Update() -- TODO: move to BaudBagBBConfig save?
-        end
-    elseif self.settingsType == "BagJoin" then
-        BBConfig[SelectedBags].Joined[self:GetID()] = self:GetChecked() and true or false
-        local ContNum = 2
-        for Bag = 2,(self:GetID()-1) do
-            if (BBConfig[SelectedBags].Joined[Bag] == false) then
-                ContNum = ContNum + 1
-            end
-        end
-        if self:GetChecked() then
-            tremove(BBConfig[SelectedBags], ContNum)
-        else
-            tinsert(BBConfig[SelectedBags], ContNum, AddOnTable.Functions.CopyTable(BBConfig[SelectedBags][ContNum-1]))
-        end
-        AddOnTable.Sets[SelectedBags]:ReloadConfig()
-    end
+    self.storeCheckboxValue(self.savedVar, self:GetChecked())
     BaudBagOptions:Update()
 end
 

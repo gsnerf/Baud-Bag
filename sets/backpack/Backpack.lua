@@ -48,7 +48,7 @@ BagSetType.Backpack.BagOverview_Initialize = BackpackBagOverview_Initialize
 
 local function HandleMerchantShow()
     AddOnTable.Functions.DebugMessage("Junk", "MerchandFrame was shown checking if we need to sell junk")
-    if (BBConfig.SellJunk and BBConfig[1].Enabled and MerchantFrame:IsShown()) then
+    if (AddOnTable.Config.Current.SellJunk and AddOnTable.Config.Current[1].Enabled and MerchantFrame:IsShown()) then
         AddOnTable.Functions.DebugMessage("Junk", "junk selling active and merchant frame is shown, identifiyng junk now")
         AddOnTable.Sets[BagSetType.Backpack.Id]:ForEachBag(
             function(Bag, _)

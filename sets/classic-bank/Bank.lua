@@ -204,7 +204,7 @@ local EventFuncs = {
     BANKFRAME_OPENED = function()
         AddOnTable.Functions.DebugMessage("Bank", "Event BANKFRAME_OPENED fired")
         -- not sure if it makes sense to have the state being saved regardles of actual showing or not...
-        local shouldShow = BBConfig[BagSetType.Bank.Id].Enabled and AddOnTable.BlizzAPI.CanUseBank(AddOnTable.BlizzEnum.BankType.Character)
+        local shouldShow = AddOnTable.Config.Current[BagSetType.Bank.Id].Enabled and AddOnTable.BlizzAPI.CanUseBank(AddOnTable.BlizzEnum.BankType.Character)
         AddOnTable:BankBags_UpdateContent(self, shouldShow)
 
         if not shouldShow then
@@ -533,7 +533,7 @@ hooksecurefunc(GameTooltip, "SetInventoryItem", function (Data, Unit, InvID)
 
     if (InvID >= INV_ID_BANK_BAG_FIRST) and (InvID <= INV_ID_BANK_BAG_LAST) then
         AddOnTable.Functions.DebugMessage("Tooltip", "Showing tooltip for bank bags in overview...")
-        if BBConfig and (BBConfig[2].Enabled == false) then
+        if AddOnTable.Config.Current and (AddOnTable.Config.Current[2].Enabled == false) then
             return
         end
         AddOnTable.Functions.DebugMessage("Tooltip", "... success")

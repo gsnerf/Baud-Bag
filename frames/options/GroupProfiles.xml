@@ -1,0 +1,96 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/ https://raw.githubusercontent.com/Gethe/wow-ui-source/live/Interface/AddOns/Blizzard_SharedXML/UI.xsd">
+
+    <Script file="GroupProfiles.lua" />
+
+    <Frame name="BaudBagOptionsGroupProfilesTemplate" mixin="BaudBagOptionsGroupProfilesMixin" virtual="true">
+        <Size y="65" />
+        <Frames>
+            <Frame parentKey="Header" inherits="BaudBagGroupHeaderTemplate">
+                <Anchors>
+                    <Anchor point="TOPLEFT" />
+                    <Anchor point="RIGHT" />
+                </Anchors>
+            </Frame>
+
+            <Frame parentKey="ProfileSelection" inherits="BaudBagOptionsDropdownTemplate">
+                <Anchors>
+                    <Anchor point="LEFT" relativeKey="$parent.Header" relativePoint="LEFT" x="25" />
+                    <Anchor point="TOP" relativeKey="$parent.Header" relativePoint="BOTTOM" y="-25" />
+                </Anchors>
+                <Layers>
+                    <Layer level="ARTWORK">
+                        <FontString parentKey="Label" inherits="GameFontNormalSmall">
+                            <Anchors>
+                                <Anchor point="BOTTOMLEFT" relativeKey="$parent" relativePoint="TOPLEFT" y="7" />
+                            </Anchors>
+                        </FontString>
+                    </Layer>
+                </Layers>
+            </Frame>
+
+            <Button parentKey="ResetProfile" inherits="UIButtonTemplate" mixin="ResetProfileMixin">
+                <Anchors>
+                    <Anchor point="LEFT" relativeKey="$parent.ProfileSelection" relativePoint="RIGHT" x="7" />
+                </Anchors>
+                <Size x="25" y="25"/>
+                <KeyValues>
+                    <KeyValue key="buttonArtKit" value="128-RedButton-Refresh" type="string"/>
+                </KeyValues>
+                <Scripts>
+                    <OnClick method="ResetProfile" />
+                </Scripts>
+            </Button>
+
+            <Button parentKey="DeleteProfile" inherits="UIButtonTemplate" mixin="DeleteProfileMixin">
+                <Anchors>
+                    <Anchor point="LEFT" relativeKey="$parent.ResetProfile" relativePoint="RIGHT" x="5" />
+                </Anchors>
+                <Size x="25" y="25"/>
+                <KeyValues>
+                    <KeyValue key="buttonArtKit" value="128-RedButton-Minus" type="string"/>
+                </KeyValues>
+                <Scripts>
+                    <OnClick method="DeleteProfile" />
+                </Scripts>
+            </Button>
+
+            <EditBox parentKey="NewProfileName" inherits="InputBoxTemplate" letters="40" autoFocus="false">
+                <Size x="200" y="33" />
+                <Anchors>
+                    <Anchor point="LEFT" relativeKey="$parent.DeleteProfile" relativePoint="RIGHT" x="20" />
+                </Anchors>
+                <KeyValues>
+                    <KeyValue key="textFieldHeight" value="24" type="number" />
+                </KeyValues>
+                <Layers>
+                    <Layer level="ARTWORK">
+                        <FontString parentKey="Label" inherits="GameFontNormalSmall">
+                            <Anchors>
+                                <Anchor point="BOTTOMLEFT" relativeKey="$parent" relativePoint="TOPLEFT" y="0" />
+                            </Anchors>
+                        </FontString>
+                    </Layer>
+                </Layers>
+                <Scripts>
+                    <OnEscapePressed>
+                        self:ClearFocus();
+                    </OnEscapePressed>
+                </Scripts>
+            </EditBox>
+
+            <Button parentKey="AddProfile" inherits="UIButtonTemplate" mixin="AddProfileMixin">
+                <Anchors>
+                    <Anchor point="LEFT" relativeKey="$parent.NewProfileName" relativePoint="RIGHT" x="7" />
+                </Anchors>
+                <Size x="25" y="25"/>
+                <KeyValues>
+                    <KeyValue key="buttonArtKit" value="128-RedButton-Plus" type="string"/>
+                </KeyValues>
+                <Scripts>
+                    <OnClick method="AddProfile" />
+                </Scripts>
+            </Button>
+        </Frames>
+    </Frame>
+
+</Ui>

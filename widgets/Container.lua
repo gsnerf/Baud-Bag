@@ -4,9 +4,6 @@ local AddOnName = select(1, ...)
 local Localized = AddOnTable.Localized
 local _
 
--- -> possibly move this to default config?
-local FadeTime = 0.2
-
 ---@class Container
 local Prototype = {
     Id = nil,
@@ -32,7 +29,7 @@ function Prototype:SetName(name)
 end
 
 function Prototype:UpdateName()
-    local containerConfig = BBConfig[self.Frame.BagSet][self.Id]
+    local containerConfig = AddOnTable.Config.Current[self.Frame.BagSet][self.Id]
     local targetName = containerConfig.Name or ""
     local targetColor = NORMAL_FONT_COLOR
 
@@ -52,7 +49,7 @@ function Prototype:SaveCoordsToConfig()
     local x, y = self.Frame:GetCenter()
     x = x * scale
     y = y * scale
-    BBConfig[self.Frame.BagSet][self.Id].Coords = {x, y}
+    AddOnTable.Config.Current[self.Frame.BagSet][self.Id].Coords = {x, y}
 end
 
 function Prototype:UpdateFromConfig()
@@ -62,7 +59,7 @@ function Prototype:UpdateFromConfig()
     end
     AddOnTable.Functions.DebugMessage("Container", "Updating container from config (name)", self.Name)
 
-    local containerConfig = BBConfig[self.Frame.BagSet][self.Id]
+    local containerConfig = AddOnTable.Config.Current[self.Frame.BagSet][self.Id]
 
     if not containerConfig.Coords then
         self:SaveCoordsToConfig()
@@ -94,7 +91,7 @@ function Prototype:Update()
     -- initialize bag update
     self.Frame.Refresh   = false
     self:UpdateName()
-    local contCfg         = BBConfig[self.Frame.BagSet][self.Id]
+    local contCfg         = AddOnTable.Config.Current[self.Frame.BagSet][self.Id]
     local theme           = AddOnTable.Themes[contCfg.Theme]
     local numberOfColumns = contCfg.Columns
 
@@ -128,7 +125,7 @@ function Prototype:Update()
 end
 
 function Prototype:UpdateSubContainers(col, row)
-    local contCfg       = BBConfig[self.Frame.BagSet][self.Id]
+    local contCfg       = AddOnTable.Config.Current[self.Frame.BagSet][self.Id]
     local background    = contCfg.Theme
     local maxCols       = contCfg.Columns
     local slotLevel     = self.Frame:GetFrameLevel() + 1
@@ -158,8 +155,9 @@ function Prototype:UpdateSubContainers(col, row)
 end
 
 function Prototype:UpdateBackground()
-    local backgroundId = BBConfig[self.Frame.BagSet][self.Id].Background
-    local themeId = BBConfig[self.Frame.BagSet][self.Id].Theme
+    local config = AddOnTable.Config.Current[self.Frame.BagSet][self.Id]
+    local backgroundId = config.Background
+    local themeId = config.Theme
     local backdrop = self.Frame.Backdrop
     backdrop:SetFrameLevel(self.Frame:GetFrameLevel())
     -- This shifts the name of the first bag frame over to make room for the extra button (bags button)
@@ -193,7 +191,7 @@ function Prototype:UpdateFreeSlotsOverview(free, overall)
     end
 
     self.Frame.UpdateSlots = nil
-    local columns = BBConfig[self.Frame.BagSet][self.Id].Columns
+    local columns = AddOnTable.Config.Current[self.Frame.BagSet][self.Id].Columns
     self.Frame.FreeSlots:SetText(free.."/"..overall..(columns >= 4 and AddOnTable.Localized.Free or ""))
 end
 
@@ -271,15 +269,6 @@ end
 function BaudBagContainerMixin:OnShow(event, ...)
     AddOnTable.Functions.DebugMessage("BagOpening", "BaudBagContainer_OnShow was called", self:GetName())
 	
-    if BBConfig.EnableFadeAnimation then
-        -- check if the container was open before and closing now
-        if self.FadeStart then
-            return
-        end
-        
-        -- container seems to not be visible, open and update
-        self.FadeStart = GetTime()
-    end
     PlaySound(SOUNDKIT.IG_BACKPACK_OPEN)
     local bagSet = AddOnTable.Sets[self.BagSet]
     ---@type Container
@@ -295,7 +284,7 @@ function BaudBagContainerMixin:OnShow(event, ...)
 
     if (self.BagsFrame ~= nil) then
         AddOnTable.Sets[self.BagSet]:UpdateSlotInfo()
-        self.BagsFrame:SetShown(BBConfig[self.BagSet].ShowBags ~= false)
+        self.BagsFrame:SetShown(AddOnTable.Config.Current[self.BagSet].ShowBags ~= false)
     end
 end
 
@@ -311,45 +300,11 @@ function BaudBagContainerMixin:OnUpdate(event, ...)
     if (self.UpdateSlots) then
         AddOnTable.Sets[self.BagSet]:UpdateSlotInfo()
     end
-
-    if (AddOnTable.Config.EnableFadeAnimation and self.FadeStart) then
-        local Alpha = (GetTime() - self.FadeStart) / FadeTime
-        if not BBConfig.EnableFadeAnimation then
-            -- immediate show/hide without animation
-            Alpha = 1.1
-        end
-        if self.Closing then
-            Alpha = 1 - Alpha
-            if (Alpha < 0) then
-                self.FadeStart = nil
-                self:Hide()
-                self.Closing = nil
-                return
-            end
-        elseif (Alpha > 1) then
-            self:SetAlpha(1)
-            self.FadeStart = nil
-            return
-        end
-        self:SetAlpha(Alpha)
-    end
 end
 
 function BaudBagContainerMixin:OnHide(event, ...)
     AddOnTable.Functions.DebugMessage("BagOpening", "BaudBagContainer_OnHide was called", self:GetName())
-    if (AddOnTable.Config.EnableFadeAnimation) then
-        -- correctly handle if this is called while the container is still fading out
-        if self.Closing then
-            if self.FadeStart then
-                self:Show()
-            end
-            return
-        end
 
-        -- set vars for fading out ans start process
-        self.FadeStart = GetTime()
-        self.Closing = true
-    end
     PlaySound(SOUNDKIT.IG_BACKPACK_CLOSE)
     self.AutoOpened = false
     
@@ -357,19 +312,16 @@ function BaudBagContainerMixin:OnHide(event, ...)
     containerObject:UpdateBagHighlight()
     
     -- handle "close all" case
-    if (self:GetID() == 1) and (BBConfig[self.BagSet].Enabled) and (BBConfig[self.BagSet].CloseAll) then
+    if (self:GetID() == 1) and (AddOnTable.Config.Current[self.BagSet].Enabled) and (AddOnTable.Config.Current[self.BagSet].CloseAll) then
         AddOnTable.Sets[self.BagSet]:Close()
         AddOnTable.Sets[self.BagSet].Type.CustomCloseAllFunction()
     end
     
-    if (AddOnTable.Config.EnableFadeAnimation) then
-        self:Show()
-    end
     AddOnTable.Sets[self.BagSet].Containers[self:GetID()].Menu:Hide()
 end
 
 function BaudBagContainerMixin:OnDragStart(event, ...)
-    if not BBConfig[self.BagSet][self:GetID()].Locked then
+    if not AddOnTable.Config.Current[self.BagSet][self:GetID()].Locked then
         self:StartMoving()
     end
 end
@@ -384,9 +336,9 @@ BaudBagSearchButtonMixin = {}
 
 function BaudBagSearchButtonMixin:OnClick(event, ...)
     -- get references to all needed frames and data
-    local container		= self:GetParent()
-    local scale			= BBConfig[container.BagSet][container:GetID()].Scale / 100
-    local theme	= BBConfig[container.BagSet][container:GetID()].Theme
+    local container	    = self:GetParent()
+    local scale	        = AddOnTable.Config.Current[container.BagSet][container:GetID()].Scale / 100
+    local theme	        = AddOnTable.Config.Current[container.BagSet][container:GetID()].Theme
     
     BaudBagSearchFrame_ShowFrame(container, scale, theme)
 end
@@ -403,8 +355,9 @@ function BaudBagBagsButtonMixin:OnClick(event, ...)
     local bagSetId = self:GetParent().BagSet
     local bagsFrame = self:GetParent().BagsFrame
     if (bagsFrame ~= nil) then
-        BBConfig[bagSetId].ShowBags = (BBConfig[bagSetId].ShowBags==false)
-        local isShown = (BBConfig[bagSetId].ShowBags ~= false)
+        local config = AddOnTable.Config.Current[bagSetId]
+        config.ShowBags = (config.ShowBags==false)
+        local isShown = (config.ShowBags ~= false)
         self:SetChecked(isShown)
         if (isShown) then
             bagsFrame:Show()

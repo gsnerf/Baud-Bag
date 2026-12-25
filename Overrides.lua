@@ -9,7 +9,7 @@ local _
 
 local function openBag(id)
     AddOnTable.Functions.DebugMessage("BagTrigger", "[OpenBag] called for bag with id "..id)
-    if (not BBConfig or not AddOnTable.Functions.BagHandledByBaudBag(id)) then
+    if (not AddOnTable.Config.Current or not AddOnTable.Functions.BagHandledByBaudBag(id)) then
         return
     end
 
@@ -70,7 +70,7 @@ end
 local pre_BagSlotButton_OnClick = BagSlotButton_OnClick
 local function custom_BagSlotButton_OnClick(self, event, ...)
 
-    if (not BBConfig or not BBConfig[1].Enabled) then
+    if (not AddOnTable.Config.Current or not AddOnTable.Config.Current[1].Enabled) then
         return pre_BagSlotButton_OnClick(self, event, ...)
     end
 
@@ -133,7 +133,7 @@ AddOnTable.ApplyOverrides = function()
     EventRegistry:RegisterCallback("ContainerFrame.OpenAllBags", OpenAllBags)
     EventRegistry:RegisterCallback("ContainerFrame.CloseAllBags", CloseAllBags)
 
-    if (GetExpansionLevel() < 9) then
+    if (GetExpansionLevel() < 9 and WOW_PROJECT_ID ~= WOW_PROJECT_CAMELOT) then
         hooksecurefunc("ToggleBackpack", handleBackpackClosing)
     end
 end

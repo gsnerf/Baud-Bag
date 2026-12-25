@@ -14,11 +14,11 @@ function BaudBagContainerMenuButtonMixin:ToggleContainerLock()
 
     local bagSet = containerMenu.BagSet
     local containerId = containerMenu.ContainerId
-    local currentValue = AddOnTable.Config[bagSet][containerId].Locked
+    local currentValue = AddOnTable.Config.Current[bagSet][containerId].Locked
 
     AddOnTable.Functions.DebugMessage("ContainerMenu", "toggeling container lock (bagSet, containerId, currentConfig)", bagSet, containerId, currentValue)
 
-    AddOnTable.Config[bagSet][containerId].Locked = not currentValue
+    AddOnTable.Config.Current[bagSet][containerId].Locked = not currentValue
     containerMenu:Hide()
 end
 
@@ -55,7 +55,7 @@ function BaudBagContainerMenuButtonMixin:JumpToOptions()
     local containerId = containerMenu.ContainerId
 
     BaudBagOptionsSelectContainer(bagSet, containerId)
-    local category = AddOnTable.SettingsCategory
+    local category = AddOnTable.Config.Category
     if (category ~= nil) then
         -- retail options system
         AddOnTable.Functions.DebugMessage("Options", "Using new settings system to open category", category:GetID())
@@ -151,11 +151,9 @@ end
 ---@param self ContainerMenu
 local function updateFilterSelection(self)
     local activeFilterTypes = self.Container:GetFilterTypes()
-    AddOnTable.Functions.DebugMessage("Temp", "updating filters to", activeFilterTypes)
     for index, flag in AddOnTable.BlizzAPI.EnumerateBagGearFilters() do
         local isSelected = false
         for _, activatedFlag in pairs(activeFilterTypes) do
-            AddOnTable.Functions.DebugMessage("Temp", "checking flag against activeFlag", flag, activatedFlag)
             if (flag == activatedFlag) then
                 isSelected = true
             end
@@ -348,7 +346,7 @@ function BaudBagContainerMenuMixin:OnShow()
     self:RegisterEvent("GLOBAL_MOUSE_DOWN")
 
     -- general stuff
-    self.BagSpecific.Lock:SetChecked(AddOnTable.Config[self.BagSet][self.ContainerId].Locked)
+    self.BagSpecific.Lock:SetChecked(AddOnTable.Config.Current[self.BagSet][self.ContainerId].Locked)
     self.General.ShowOptions:SetChecked(false)
     if (self.General.ShowBankButton) then
         self.General.ShowBankButton:SetChecked(false)

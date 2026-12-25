@@ -1,4 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/ https://raw.githubusercontent.com/Gethe/wow-ui-source/live/Interface/AddOns/Blizzard_SharedXML/UI.xsd">
 	<Script file="ReagentBank.lua" />
 
     <ItemButton name="ReagentBankSlotTemplate" virtual="true">
@@ -19,7 +19,7 @@
         </Scripts>
     </ItemButton>
 
-    <Frame topLevel="true" name="BaudBagReagentBankTemplate" virtual="true" hidden="true" parent="UIParent" movable="true" frameStrata="MEDIUM" enableMouse="true" inherits="BaudBagContainerTemplate">
+    <Frame toplevel="true" name="BaudBagReagentBankTemplate" virtual="true" hidden="true" parent="UIParent" movable="true" frameStrata="MEDIUM" enableMouse="true" inherits="BaudBagContainerTemplate">
 		<Frames>
 			<Button name="$parentDepositButton" parentKey="DepositButton">
 				<Size x="16" y="16" />

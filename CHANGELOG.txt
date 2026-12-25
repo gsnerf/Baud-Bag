@@ -1,4 +1,9 @@
 ﻿=== Changelog ===
+v12.1.7.3
+  - [forever] fixed backpack toggeling
+  - fixed item button backgrounds
+  - heavy config and option system rework for better maintainability
+  - long asked for and finally implemented: now supporting profiles!
 v12.1.7.2
   - [classic] fixed usage of constants not available in classic versions
   - [forever] fixed bag filtering options not showing in container menu

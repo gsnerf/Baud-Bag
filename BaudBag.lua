@@ -31,7 +31,7 @@ local EventFuncs = {
         -- make sure the cache is initialized
         AddOnTable:InitCache()
         AddOnTable.ApplyOverrides()
-        BaudBagRestoreCfg()
+        AddOnTable.Config:Restore()
     end,
 
     PLAYER_LOGIN = function(self, event, ...)
@@ -58,7 +58,7 @@ local EventFuncs = {
     ITEM_PUSH = function(self, event, ...)
         local BagID, Icon = ...
         AddOnTable.Functions.DebugMessage("ItemHandle", "Received new item", BagID)
-        if (not BBConfig.ShowNewItems) then
+        if (not AddOnTable.Config.Current.ShowNewItems) then
             C_NewItems.ClearAll()
         end
     end,
@@ -244,7 +244,7 @@ end
 function BaudBagUpdateFromBBConfig()
     for _, bagSet in pairs(BagSetType) do
         AddOnTable.Sets[bagSet.Id]:RebuildContainers()
-        if (BBConfig[bagSet.Id].Enabled ~= true) then
+        if (AddOnTable.Config.Current[bagSet.Id].Enabled ~= true) then
             AddOnTable.Sets[bagSet.Id]:Close()
         end
     end

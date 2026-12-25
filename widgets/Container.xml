@@ -1,7 +1,7 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/ ..\FrameXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/ https://raw.githubusercontent.com/Gethe/wow-ui-source/live/Interface/AddOns/Blizzard_SharedXML/UI.xsd">
     <Script file="Container.lua" />
 
-	<Frame topLevel="true" name="BaudBagContainerTemplate" mixin="BaudBagContainerMixin" virtual="true" hidden="true" parent="UIParent" movable="true" frameStrata="MEDIUM" enableMouse="true">
+	<Frame toplevel="true" name="BaudBagContainerTemplate" mixin="BaudBagContainerMixin" virtual="true" hidden="true" parent="UIParent" movable="true" frameStrata="MEDIUM" enableMouse="true">
 		<Size x="640" y="560" />
 		<Anchors>
 			<Anchor point="CENTER" />
@@ -172,7 +172,7 @@
 		</Frames>
 		<Layers>
 			<Layer>
-				<FontString name="$parentSlots" parentKey="FreeSlots" inherits="GameFontNormal" justifyH="LEFT" wordwrap="false" nonSpaceWrap="false" />
+				<FontString name="$parentSlots" parentKey="FreeSlots" inherits="GameFontNormal" justifyH="LEFT" wordwrap="false" nonspacewrap="false" />
 			</Layer>
 		</Layers>
 	</Frame>

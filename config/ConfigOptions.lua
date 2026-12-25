@@ -30,7 +30,7 @@ local Localized = AddOnTable.Localized
 ---@class ConfigOptions
 ---@field Global ConfigOptionSection general configuration options that configure the addon in it's entirety
 ---@field Container ConfigOptionSection configuration options that control the behavior of single containers
-AddOnTable.ConfigOptions = {
+AddOnTable.Config.Options = {
     Global = {
         CheckButtons = {
             {Text=Localized.ShowNewItems,        SavedVar="ShowNewItems",        Default=true,  TooltipText=Localized.ShowNewItemsTooltip,        DependsOn=nil, CanBeSet=true,                      UnavailableText = "" },
@@ -38,7 +38,6 @@ AddOnTable.ConfigOptions = {
             {Text=Localized.UseMasque,           SavedVar="UseMasque",           Default=false, TooltipText=Localized.UseMasqueTooltp,            DependsOn=nil, CanBeSet=AddOnTable.BlizzAPI.IsAddOnLoaded("Masque"),   UnavailableText = Localized.UseMasqueUnavailable},
             {Text=Localized.RarityColoring,      SavedVar="RarityColor",         Default=true,  TooltipText=Localized.RarityColoringTooltip,      DependsOn=nil, CanBeSet=true,                      UnavailableText = "" },
             {Text=Localized.ShowItemLevel,       SavedVar="ShowItemLevel",       Default=false, TooltipText=Localized.ShowItemLevelTooltip,       DependsOn=nil, CanBeSet=true,                      UnavailableText = "" },
-            {Text=Localized.EnableFadeAnimation, SavedVar="EnableFadeAnimation", Default=false, TooltipText=Localized.EnableFadeAnimationTooltip, DependsOn=nil, CanBeSet=true,                      UnavailableText = "" },
         },
         SliderBars = {
             { Text=Localized.RarityIntensity, Low=0.5, High=2.5, Step=0.1, SavedVar="RarityIntensity", Default=1, TooltipText=Localized.RarityIntensityTooltip, DependsOn="RarityColor" },

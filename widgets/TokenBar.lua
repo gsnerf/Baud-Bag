@@ -24,7 +24,7 @@ end
 local TokenFrame_Update = function()
     AddOnTable.Functions.DebugMessage("Token", "Update was called on TokenFrame")
     -- make sure the old is called when BaudBag is disabled for the backpack
-    if (BBConfig and BBConfig[1].Enabled == false) then
+    if (AddOnTable.Config.Current and AddOnTable.Config.Current[1].Enabled == false) then
         AddOnTable.Functions.DebugMessage("Token", "BaudBag disabled for Backpack, skipping!")
         return
     end

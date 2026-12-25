@@ -68,8 +68,6 @@ if (GetLocale() == "deDE") then
     L.UseMasqueReloadPopupDecline = "nein"
     L.ShowItemLevel = "Itemlevel anzeigen"
     L.ShowItemLevelTooltip = "Zeigt das Itemlevel auf Ausrüstungsgegenständen (die gelbe Zahl oben)"
-    L.EnableFadeAnimation = "Aktiviere Ein-/Ausblende animationen"
-    L.EnableFadeAnimationTooltip = "Aktiviert eine Animation zum sanften Einblenden oder Ausblenden der Taschen beim Öffnen und Schließen"
     L.OptionsResetAllPositions = "Alle Container zentrieren"
     L.OptionsResetAllPositionsTooltip = "Nützlich um Container wieder ins Bild zu holen die ausserhalb des sichtbaren Bildschirmbereichs gelandet sind."
     L.OptionsResetContainerPosition = "Container zentrieren"
@@ -77,4 +75,6 @@ if (GetLocale() == "deDE") then
     L.AccountBank = "Kriegsmeutenbank"
     L.ShowAccountBank = "Kriegsmeutenbank anzeigen"
     L.Cache_Migration_110200 = "BaudBag update info: Aufgrund von massiven Änderungen am Bank-System, mussten die Daten für die offline Bank resettet werden. Bitte besuche die Bank einmalig um die Daten neu zu generieren. Die offline Bank wird sich nicht öffnen bis die Daten generiert wurden!"
+    L.OptionsProfilesResetConfirmation = "Willst du das aktuell gewählte Profil wirklich auf Standard-Einstellungen zurück setzen?"
+    L.OptionsProfilesDeleteConfirmation = "Willst du das aktuell gewählte Profil wirklich löschen? Statt dessen wird das Standard-Profil geladen."
 end

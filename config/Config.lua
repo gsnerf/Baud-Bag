@@ -4,8 +4,6 @@ local _
 
 -- some locally needed variables
 local Localized	= AddOnTable.Localized
-BBConfig = {}
--- TODO: somehow changes of BBConfig are not getting stored in AddOnTable.Config, propably something to do with resetting BBConfig at later points...
 
 ---@class ContainerConfig
 ---@field Columns integer the number of columns to render in a container
@@ -20,7 +18,7 @@ BBConfig = {}
 ---@field Enabled boolean whether to cover this bag set with baud bag or leave it to stock UI
 ---@field CloseAll boolean whether to close all containers when the first one in the set has been closed
 ---@field Joined table<integer,boolean?> for each container defines if it is joined with the previous one or not, if the value is nil it cannot be joined!
----@field ShowBags boolean 
+---@field ShowBags boolean wheter to show the bag window of this container or not (only applies to first container of a set)
 ---@field [integer] ContainerConfig the configuration for the container with ID == value
 
 ---@class Config
@@ -29,11 +27,27 @@ BBConfig = {}
 ---@field UseMasque boolean whether to integrate with the Masque skinning addon or not
 ---@field RarityColor boolean whether to show a rarity border around items
 ---@field ShowItemLevel boolean whether to show an item level on top of an item or not
----@field EnableFadeAnimation boolean whether to show a fading animation when opening/closing a container or not
 ---@field RarityIntensity number the intensity of the rarity border to use
 ---@field [integer] BagSetConfig the configuration of bag set with ID == value
 
-AddOnTable.Config = BBConfig
+---@class SettingsCategory type marker to represent the category returned when registering the options frame with the settings system
+
+---This is the entry for the whole configuration system, it needs to be put into the AddOnTable basically immediately on load and then initialized when then saved variables are available!
+---@class ConfigSystem
+local ConfigSystem = {
+    ---@type Config
+    Current = nil,
+    ---@type string
+    CurrentProfile = nil,
+    ---@type ConfigOptions
+    Options = nil,
+    ---@type SettingsCategory
+    Category = nil,
+    Profiles = nil
+}
+AddOnTable.Config = ConfigSystem
+
+local savedVarStructureVersion = 120107
 
 --- helper method to minify the code, checks the given variable and possibly returns a default value
 ---@param toCheck table|boolean|number|string a variable to check
@@ -52,14 +66,17 @@ local function checkValue(toCheck, compareWith, default, log)
     return toCheck;
 end
 
-function RestoreConfigToObject(configObject)
+---@param configObject Config?
+---@return Config
+function ConfigSystem:RestoreConfigToObject(configObject)
+    ---@type Config
     configObject = checkValue(configObject, "table", {}, "- basic config object damaged or missing, creating now")
 
     -- global options first
-    for _, buttonConfig in ipairs(AddOnTable.ConfigOptions.Global.CheckButtons) do
+    for _, buttonConfig in ipairs(AddOnTable.Config.Options.Global.CheckButtons) do
         configObject[buttonConfig.SavedVar] = checkValue(configObject[buttonConfig.SavedVar], "boolean", buttonConfig.Default, "- Global CheckBox["..buttonConfig.SavedVar.."] data damaged or missing, creating now")
     end
-    for _, sliderConfig in ipairs(AddOnTable.ConfigOptions.Global.SliderBars) do
+    for _, sliderConfig in ipairs(AddOnTable.Config.Options.Global.SliderBars) do
         configObject[sliderConfig.SavedVar] = checkValue(configObject[sliderConfig.SavedVar], "number", sliderConfig.Default, "- Global Slider["..sliderConfig.SavedVar.."] data damaged or missing, creating now")
     end
 
@@ -93,7 +110,7 @@ function RestoreConfigToObject(configObject)
                 if not configObject[bagSetID][containerID].Name then
                     AddOnTable.Functions.DebugMessage("Config", "- BagSet["..bagSetID.."], Bag["..bagID.."], Container["..containerID.."] container name missing, creating now")
                     local nameAddition = bagSetType.DefaultConfig.GetNameAddition(bagID)
-                    configObject[bagSetID][containerID].Name = UnitName("player")..Localized.Of..nameAddition
+                    configObject[bagSetID][containerID].Name = nameAddition
                 end
 
                 if (type(configObject[bagSetID][containerID].Theme) ~= "string" or AddOnTable.Themes[configObject[bagSetID][containerID].Theme] == nil) then
@@ -101,11 +118,11 @@ function RestoreConfigToObject(configObject)
                     configObject[bagSetID][containerID].Theme = bagSetType.DefaultConfig.Theme
                 end
 
-                for _, sliderConfig in ipairs(AddOnTable.ConfigOptions.Container.SliderBars) do
+                for _, sliderConfig in ipairs(AddOnTable.Config.Options.Container.SliderBars) do
                     configObject[bagSetID][containerID][sliderConfig.SavedVar] = checkValue(configObject[bagSetID][containerID][sliderConfig.SavedVar], "number", bagSetType.DefaultConfig[sliderConfig.SavedVar], "- BagSet["..bagSetID.."], Bag["..bagID.."], Container["..containerID.."] Slider["..sliderConfig.SavedVar.."] data damaged or missing, creating now")
                 end
 
-                for _, buttonConfig in ipairs(AddOnTable.ConfigOptions.Container.CheckButtons) do
+                for _, buttonConfig in ipairs(AddOnTable.Config.Options.Container.CheckButtons) do
                     configObject[bagSetID][containerID][buttonConfig.SavedVar] = checkValue(configObject[bagSetID][containerID][buttonConfig.SavedVar], "boolean", buttonConfig.Default, "- BagSet["..bagSetID.."], Bag["..bagID.."], Container["..containerID.."] CheckBox["..buttonConfig.SavedVar.."] data damaged or missing, creating now")
                 end
             end
@@ -113,18 +130,6 @@ function RestoreConfigToObject(configObject)
     end
 
     return configObject
-end
-
-function BaudBagRestoreCfg()
-    AddOnTable.Functions.DebugMessage("Config", "Restoring BBConfig structure:");
-	
-    -- cofig base
-    BaudBag_Cfg = RestoreConfigToObject(BaudBag_Cfg)
-    BBConfig = BaudBag_Cfg
-    AddOnTable.Config = BBConfig
-
-    ConvertOldConfig()
-    AddOnTable:Configuration_Loaded()
 end
 
 local function ConvertBackgroundToTheme(backgroundId)
@@ -145,8 +150,9 @@ local function ConvertBackgroundToTheme(backgroundId)
     return nil
 end
 
-function ConvertOldConfig()
+local function ConvertPreProfileConfig(configToConvert)
     -- take over old sell junk data
+    local BBConfig = configToConvert
     if (type(BBConfig[1]) == "table" and type(BBConfig[1].SellJunk) == "boolean") then
         AddOnTable.Functions.DebugMessage("Config", "- sell junk state is now global, converting old value from bag set 1");
         BBConfig.SellJunk = BBConfig[1].SellJunk;
@@ -184,6 +190,58 @@ function ConvertOldConfig()
             end
         end
     end
+
+    -- remove outdated fading animation config
+    -- TODO: enable in 1-2 versions
+    --[[if (BBConfig["EnableFadeAnimation"]) then
+        BBConfig["EnableFadeAnimation"] = nil
+    end]]
+    
+end
+
+function ConfigSystem:CheckSavedVariable()
+
+    -- first load case
+    if (BaudBag_Cfg == nil) then
+        BaudBag_Cfg = {
+            StructureVersion = savedVarStructureVersion,
+            ProfileName = self.Profiles.Default
+        }
+        return
+    end
+
+    -- first load after introduction of profile system
+    if (type(BaudBag_Cfg) == "table" and BaudBag_Cfg.StructureVersion == nil) then
+        -- ensure, that the old config object is complete
+        self:RestoreConfigToObject(BaudBag_Cfg)
+
+        -- now check that we migrated all previous changes
+        ConvertPreProfileConfig(BaudBag_Cfg)
+
+        -- lastly convert to profile
+        local profileName = self.Profiles:ConvertToProfile(BaudBag_Cfg)
+        BaudBag_Cfg = {
+            StructureVersion = savedVarStructureVersion,
+            ProfileName = profileName
+        }
+    end
+end
+
+function ConfigSystem:Restore()
+    AddOnTable.Functions.DebugMessage("Config", "Restoring config structure:");
+	
+    -- ensure profile system is available
+    self:InitProfiles()
+
+    -- update saved variable
+    self:CheckSavedVariable()
+    
+    -- load profile from saved var
+    self.CurrentProfile = BaudBag_Cfg.ProfileName
+    self.Current = self.Profiles.Stored[self.CurrentProfile].Config
+
+    -- wakeup everyone that is reliant on the configuration
+    AddOnTable:Configuration_Loaded()
 end
 
 function ReloadConfigDependant()
