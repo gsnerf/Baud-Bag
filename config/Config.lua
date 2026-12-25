@@ -110,7 +110,7 @@ function ConfigSystem:RestoreConfigToObject(configObject)
                 if not configObject[bagSetID][containerID].Name then
                     AddOnTable.Functions.DebugMessage("Config", "- BagSet["..bagSetID.."], Bag["..bagID.."], Container["..containerID.."] container name missing, creating now")
                     local nameAddition = bagSetType.DefaultConfig.GetNameAddition(bagID)
-                    configObject[bagSetID][containerID].Name = UnitName("player")..Localized.Of..nameAddition
+                    configObject[bagSetID][containerID].Name = nameAddition
                 end
 
                 if (type(configObject[bagSetID][containerID].Theme) ~= "string" or AddOnTable.Themes[configObject[bagSetID][containerID].Theme] == nil) then

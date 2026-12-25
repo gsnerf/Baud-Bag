@@ -137,6 +137,11 @@ function AddProfileMixin:AddProfile()
     local nameEditBox = self:GetParent().NewProfileName
     local profileName = nameEditBox:GetText()
 
+    if profileName == "" then
+        AddOnTable.Functions.DebugMessage("Profiles", "skipping addition as profile name is empty")
+        return
+    end
+
     -- add
     AddOnTable.Config.Profiles.Stored[profileName] = {
         Name = profileName,
